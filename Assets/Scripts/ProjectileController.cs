@@ -1,0 +1,65 @@
+using System;
+using UnityEngine;
+
+public enum projectileType { maxRange, clampedMaxRange}
+public class ProjectileController : MonoBehaviour
+{
+    private GameObject _prefab;
+    private Vector3 _destination;
+    private float _speed = 4;
+    private Rigidbody rb;
+    private bool created;
+    private Action<GameObject> destroyProjectile;
+
+    void Awake()
+    {
+        rb = GetComponent<Rigidbody>();
+    }
+
+    public void CreateProjectile(
+        GameObject prefab,
+        Action<GameObject> onDestroyProjectile,
+        Vector3 origin, Vector3 destination, float speed,
+        float projectileRange, projectileType type = projectileType.maxRange)
+    {
+        rb.position = origin;
+        rb.rotation = Quaternion.LookRotation(destination - origin);
+        destroyProjectile = onDestroyProjectile;
+
+        //_destination = new Vector3 (destination.x, origin.y, destination.z);
+        _prefab = prefab;
+        _speed = speed;
+
+        Vector3 flatTarget = new Vector3(destination.x, origin.y, destination.z);
+
+        switch (type)
+        {
+            case projectileType.clampedMaxRange:
+                Vector3 toTarget = flatTarget - origin;
+                float dist = Mathf.Min(toTarget.magnitude, projectileRange);
+                _destination = origin + toTarget.normalized * dist;
+
+                break;
+            case projectileType.maxRange:
+                Vector3 dir = (flatTarget - origin).normalized;
+                _destination = origin + dir * projectileRange;
+                break;
+        }
+        created = true;
+    }
+
+    private void FixedUpdate()
+    {
+        Vector3 next = Vector3.MoveTowards(rb.position, _destination, _speed * Time.fixedDeltaTime);
+        if (created)
+        {
+            rb.MovePosition(next);
+        }
+        if (next == _destination)
+        {
+            destroyProjectile.Invoke(_prefab);
+            created = false;
+        }
+    }
+
+}
