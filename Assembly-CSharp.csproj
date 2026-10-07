@@ -55,13 +55,13 @@
   <ItemGroup>
     <Compile Include="Assets\Scripts\PlayerCaster.cs" />
     <Compile Include="Assets\Scripts\EnemyMovement.cs" />
-    <Compile Include="Assets\Models\ObjectAbility.cs" />
     <Compile Include="Assets\Scripts\PlayerController.cs" />
     <Compile Include="Assets\TutorialInfo\Readme.cs" />
     <Compile Include="Assets\Scripts\PickupSpawner.cs" />
+    <Compile Include="Assets\Models\AbilityDefinition.cs" />
     <Compile Include="Assets\Scripts\ObjectPool.cs" />
-    <Compile Include="Assets\Scripts\PlayerMovement.cs" />
     <Compile Include="Assets\Scripts\ProjectileController.cs" />
+    <Compile Include="Assets\Models\ProjectileDefinition.cs" />
     <Compile Include="Assets\Scripts\PickupRotate.cs" />
     <Compile Include="Assets\Scripts\CameraController.cs" />
   </ItemGroup>

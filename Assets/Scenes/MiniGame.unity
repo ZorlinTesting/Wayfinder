@@ -710,7 +710,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2d7b1ea479e9f4e4b9335bd7f2cac8c0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  scoreCountText: {fileID: 1411739169}
 --- !u!54 &773264102
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -751,10 +750,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   playerAgent: {fileID: 773264104}
-  projectilePrefab: {fileID: 0}
-  castTime: 0.5
-  projectileSpeed: 4
-  projectileRange: 15
+  unitAbillities: []
+  scoreCountText: {fileID: 0}
 --- !u!195 &773264104
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -1644,7 +1641,6 @@ GameObject:
   - component: {fileID: 1641414074}
   - component: {fileID: 1641414073}
   - component: {fileID: 1641414072}
-  - component: {fileID: 1641414071}
   - component: {fileID: 1641414070}
   - component: {fileID: 1641414069}
   - component: {fileID: 1641414076}
@@ -1690,22 +1686,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   playerAgent: {fileID: 773264104}
-  projectilePrefab: {fileID: 6460392468438562567, guid: 2355b6c2378de2e41b8b30b70759e698, type: 3}
-  castTime: 0.15
-  projectileSpeed: 10
-  projectileRange: 7.5
---- !u!114 &1641414071
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1641414068}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2d7b1ea479e9f4e4b9335bd7f2cac8c0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: '::'
+  unitAbillities:
+  - input: {fileID: -667199045537674887, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    ability: {fileID: 11400000, guid: 1d90b57c1b25fea4489cb062e2a98f71, type: 2}
+  - input: {fileID: -7907133056719533444, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    ability: {fileID: 11400000, guid: b1a6d16b351cb654bb01577c435d5c8b, type: 2}
   scoreCountText: {fileID: 1411739169}
 --- !u!136 &1641414072
 CapsuleCollider:
@@ -2421,6 +2406,7 @@ MeshFilter:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
+  - {fileID: 1641414075}
   - {fileID: 961739753}
   - {fileID: 203844589}
   - {fileID: 1917008920}
@@ -2431,4 +2417,3 @@ SceneRoots:
   - {fileID: 2074265190}
   - {fileID: 1169538546}
   - {fileID: 998827265}
-  - {fileID: 1641414075}

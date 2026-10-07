@@ -58,6 +58,7 @@ public class ProjectileController : MonoBehaviour
         if (next == _destination)
         {
             destroyProjectile.Invoke(_prefab);
+            //_prefab.SetActive(false);
             created = false;
         }
     }
