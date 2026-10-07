@@ -133,13 +133,15 @@ public class PlayerController : MonoBehaviour
         var pool = GetPool(projectileObject.projectilePrefab);
         GameObject projectileInstance = pool.Get();
         poolByInstance[projectileInstance] = pool;
-        if (projectileInstance != null)
-        {
-            ProjectileController controller = projectileInstance.GetComponent<ProjectileController>();
-            projectileInstance.transform.SetPositionAndRotation(caster.position, caster.rotation);
-            projectileInstance.SetActive(true);
-            controller.CreateProjectile(projectileInstance, destroyProjectile, caster.position, target, projectileObject.projectileSpeed, projectileObject.projectileRange);
-        }
+        //if (projectileInstance != null)
+        //{
+
+        ProjectileController controller = projectileInstance.GetComponent<ProjectileController>();
+        //projectileInstance.transform.SetPositionAndRotation(caster.position, caster.rotation);
+        projectileInstance.SetActive(true);
+        controller.CreateProjectile(projectileInstance, destroyProjectile, caster.position, target, projectileObject.projectileSpeed, projectileObject.projectileRange);
+        
+        //}
 
         yield return new WaitForSeconds(ability.recoveryTime);
 
