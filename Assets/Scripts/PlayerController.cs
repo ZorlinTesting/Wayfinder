@@ -15,7 +15,10 @@ public class AbilityBinding
 {
     public InputActionReference input;
     public AbilityDefinition ability;
+    public CastMode castMode;
 }
+public enum CastMode { ShowIndicator, QuickCast }
+
 public class PlayerController : MonoBehaviour
 {
     public NavMeshAgent playerAgent;
@@ -25,29 +28,45 @@ public class PlayerController : MonoBehaviour
     private readonly Dictionary<GameObject, ObjectPool<GameObject>> poolByInstance = new();
     private readonly List<(InputAction action, Action<InputAction.CallbackContext> handler)> bindings = new();
     private readonly Dictionary<AbilityDefinition, float> readyAt = new();   // runtime state, separate from definitions
+    private ObjectPool<GameObject> moveClickPool;
+    private ObjectPool<GameObject> linearTargetPool;
+    private GameObject linearTargetPoolInstance;
 
+
+    [SerializeField] private GameObject moveClickPrefab;
+    [SerializeField] private GameObject linearTargetPrefab;
+
+    [SerializeField] private float markerClickSec = 0.2f;
     private Camera m_Camera;
     private bool isCasting;
     private Action<GameObject> destroyProjectile;
     private InputAction moveAction;
+    private InputAction commitAction;
 
     void Awake()
     {
-
         m_Camera = Camera.main;
         moveAction = InputSystem.actions.FindAction("MoveCommand");
+        commitAction = InputSystem.actions.FindAction("CommitCommand");
         playerAgent = GetComponent<NavMeshAgent>();
+
+        CreateClickPool();
     }
     void OnEnable()
     {
         moveAction.performed += OnMoveCommand;
+        commitAction.performed += OnCommitCommand;
+
         destroyProjectile += OnDestroyProjectile;
 
         foreach (AbilityBinding item in unitAbillities)
         {
             InputAction newAction = item.input.action;
             AbilityDefinition ability = item.ability;
-            Action<InputAction.CallbackContext> handler = _ => TryCast(ability);
+
+            Action<InputAction.CallbackContext> handler = item.castMode == CastMode.ShowIndicator
+                ? _ => ShowIndicator(ability)
+                : _ => TryCast(ability);
 
             newAction.performed += handler;
             bindings.Add((newAction, handler));
@@ -56,6 +75,7 @@ public class PlayerController : MonoBehaviour
     void OnDisable()
     {
         moveAction.performed -= OnMoveCommand;
+        commitAction.performed -= OnCommitCommand;
         destroyProjectile -= OnDestroyProjectile;
 
         foreach (var (action, handler) in bindings)
@@ -87,7 +107,51 @@ public class PlayerController : MonoBehaviour
 
     }
     #endregion
-    #region Event Handlers    
+    #region Event Handlers 
+    private bool isTargeting;
+    private AbilityDefinition aimedAbility;
+
+    // proposed by agent
+    //void ShowIndicator(AbilityDefinition a)
+    //{
+    //    if (isCasting) return;
+    //    ReleaseIndicator();                       // if one is already active
+    //    activeIndicator = linearTargetPool.Get().GetComponent<LinearTargeting>();
+    //    activeIndicator.Initialize(transform, a.range, a.width, a.targetMask, a.stopAtFirstHit);
+    //    activeIndicator.TargetChanged += OnTargetChanged;
+    //    isTargeting = true; aimedAbility = a;
+    //}
+    private LinearTargeting activeIndicator;
+    void ShowIndicator(AbilityDefinition ability)
+    {
+        if (isCasting) return;
+
+        activeIndicator = linearTargetPool.Get().GetComponent<LinearTargeting>();
+        ProjectileDefinition p = ability.associatedProjectile;
+        activeIndicator.Initialize(transform, p.projectileRange, p.projectileWidth, 0, p.collisionType);
+        // TODO: layerMask 0 should be replaced when LayerMask/collision topic is reached.
+
+        isTargeting = true;
+        aimedAbility = ability;
+        
+    }
+    private void ReleaseIndicator()
+    {
+        if (activeIndicator == null) return;          // nothing to release
+
+        //activeIndicator.TargetChanged -= OnTargetChanged;
+        linearTargetPool.Release(activeIndicator.gameObject);
+        activeIndicator = null;                        // prevents double release
+        isTargeting = false;
+    }
+    void Update()
+    {
+        if (!isTargeting) return;
+        Ray ray = m_Camera.ScreenPointToRay(Pointer.current.position.ReadValue());
+        //if (Physics.Raycast(ray, out var hit, 500f, groundMask))   // ground only
+        if (Physics.Raycast(ray, out var hit))   // ground only
+                activeIndicator.Tick(hit.point);
+    }
     void TryCast(AbilityDefinition ability) 
     {
         if (isCasting) return;
@@ -101,19 +165,59 @@ public class PlayerController : MonoBehaviour
         if (Physics.Raycast(ray, out RaycastHit hit))
         {
             StartCoroutine(CastRoutine(ability, hit.point));
-}
+        }
+    }
+    private void CreateClickPool()
+    {
+        moveClickPool = new ObjectPool<GameObject>(
+                createFunc: () => Instantiate(moveClickPrefab),
+                actionOnGet: go => go.SetActive(true),
+                actionOnRelease: go => go.SetActive(false),
+                actionOnDestroy: go => DestroyImmediate(go),
+                defaultCapacity: 5, maxSize: 20);
 
+        linearTargetPool = new ObjectPool<GameObject>(
+                createFunc: () => Instantiate(linearTargetPrefab),
+                actionOnGet: go => go.SetActive(true),
+                actionOnRelease: go => go.SetActive(false),
+                actionOnDestroy: go => DestroyImmediate(go),
+                defaultCapacity: 1, maxSize: 2);
+    }
+    private void OnCommitCommand(InputAction.CallbackContext context)
+    {
+        Pointer pointer = Pointer.current;
+        if (pointer == null) return;
+
+        if (isTargeting)
+        {
+            TryCast(aimedAbility);
+            isTargeting = false;
+            ReleaseIndicator();
+        }
     }
     private void OnMoveCommand(InputAction.CallbackContext context)
     {
+        isTargeting = false;
+        ReleaseIndicator();
+
         Pointer pointer = Pointer.current;
         if (pointer == null) return;
 
         Ray ray = m_Camera.ScreenPointToRay(pointer.position.ReadValue());
         if (Physics.Raycast(ray, out RaycastHit hit))
         {
+            GameObject marker = moveClickPool.Get();
+            StartCoroutine(ShowMarker(marker, hit));
             playerAgent.SetDestination(hit.point);
         }
+    }
+    private IEnumerator ShowMarker(GameObject marker, RaycastHit hit)
+    {
+        marker.GetComponent<MoveMarker>().Play(hit.point, hit.normal);
+
+        yield return new WaitForSeconds(markerClickSec);
+
+        moveClickPool.Release(marker);
     }
     private void OnDestroyProjectile(GameObject objectInstance)
     {
@@ -157,7 +261,7 @@ public class PlayerController : MonoBehaviour
                 createFunc: () => Instantiate(prefab),
                 actionOnGet: go => go.SetActive(true),
                 actionOnRelease: go => go.SetActive(false),
-                actionOnDestroy: go => Destroy(go),
+                actionOnDestroy: go => DestroyImmediate(go),
                 defaultCapacity: 5, maxSize: 20);
             poolByPrefab[prefab] = pool;
         }
