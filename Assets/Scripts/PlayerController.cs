@@ -9,6 +9,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.Pool;
 using UnityEngine.UIElements;
 using UnityEngine.Windows;
+using static UnityEngine.GraphicsBuffer;
 
 [Serializable]
 public class AbilityBinding
@@ -19,13 +20,17 @@ public class AbilityBinding
 }
 public enum CastMode { ShowIndicator, QuickCast }
 
+// Unit Action State
+public enum UAState { Idle, Moving, PreCasting, CastingStart, CastingRecovery }
+
 public class PlayerController : MonoBehaviour
 {
     public NavMeshAgent playerAgent;
+    private ProjectileSystem projectileSystem;
     [SerializeField] private List<AbilityBinding> unitAbillities;
 
-    private readonly Dictionary<GameObject, ObjectPool<GameObject>> poolByPrefab = new();
-    private readonly Dictionary<GameObject, ObjectPool<GameObject>> poolByInstance = new();
+    //private readonly Dictionary<GameObject, ObjectPool<GameObject>> poolByPrefab = new();
+    //private readonly Dictionary<GameObject, ObjectPool<GameObject>> poolByInstance = new();
     private readonly List<(InputAction action, Action<InputAction.CallbackContext> handler)> bindings = new();
     private readonly Dictionary<AbilityDefinition, float> readyAt = new();   // runtime state, separate from definitions
     private ObjectPool<GameObject> moveClickPool;
@@ -38,26 +43,30 @@ public class PlayerController : MonoBehaviour
 
     [SerializeField] private float markerClickSec = 0.2f;
     private Camera m_Camera;
-    private bool isCasting;
-    private Action<GameObject> destroyProjectile;
+    //private bool isCasting;
+    private UAState playerActionState = UAState.Idle;
+    //private Action<GameObject> destroyProjectile;
     private InputAction moveAction;
+    private InputAction stopAction;
     private InputAction commitAction;
 
     void Awake()
     {
         m_Camera = Camera.main;
         moveAction = InputSystem.actions.FindAction("MoveCommand");
+        stopAction = InputSystem.actions.FindAction("StopCommand");
         commitAction = InputSystem.actions.FindAction("CommitCommand");
         playerAgent = GetComponent<NavMeshAgent>();
-
+        projectileSystem = GetComponent<ProjectileSystem>();
         CreateClickPool();
     }
     void OnEnable()
     {
         moveAction.performed += OnMoveCommand;
+        stopAction.performed += OnStopCommand;
         commitAction.performed += OnCommitCommand;
 
-        destroyProjectile += OnDestroyProjectile;
+        //destroyProjectile += OnDestroyProjectile;
 
         foreach (AbilityBinding item in unitAbillities)
         {
@@ -75,41 +84,20 @@ public class PlayerController : MonoBehaviour
     void OnDisable()
     {
         moveAction.performed -= OnMoveCommand;
+        stopAction.performed -= OnStopCommand;
         commitAction.performed -= OnCommitCommand;
-        destroyProjectile -= OnDestroyProjectile;
+        //destroyProjectile -= OnDestroyProjectile;
 
         foreach (var (action, handler) in bindings)
             action.performed -= handler;
         bindings.Clear();
     }
 
-    #region Obsolete score count
-    //private Rigidbody rb;
-    private int scoreCount = 0;
-    public TextMeshProUGUI scoreCountText;
-    void Start()
-    {
-        //rb = GetComponent<Rigidbody>();
-        SetCountText();
-    }
-    void SetCountText()
-    {
-        scoreCountText.text = "Score: " + scoreCount.ToString();
-    }
-    private void OnTriggerEnter(Collider other)
-    {
-        if (other.gameObject.CompareTag("PickUp"))
-        {
-            other.gameObject.SetActive(false);
-            scoreCount = scoreCount + 1;
-            SetCountText();
-        }
-
-    }
-    #endregion
+   
     #region Event Handlers 
     private bool isTargeting;
     private AbilityDefinition aimedAbility;
+    private Coroutine castRoutine;
 
     // proposed by agent
     //void ShowIndicator(AbilityDefinition a)
@@ -121,10 +109,13 @@ public class PlayerController : MonoBehaviour
     //    activeIndicator.TargetChanged += OnTargetChanged;
     //    isTargeting = true; aimedAbility = a;
     //}
+
+    // TODO: change from LinearTargeting to general targeting to accommodate future targeting types.
     private LinearTargeting activeIndicator;
     void ShowIndicator(AbilityDefinition ability)
     {
-        if (isCasting) return;
+        // TODO: targeting display should only be available if the spell is castable (not on cooldown)
+        if (playerActionState == UAState.PreCasting) return;
 
         activeIndicator = linearTargetPool.Get().GetComponent<LinearTargeting>();
         ProjectileDefinition p = ability.associatedProjectile;
@@ -154,7 +145,11 @@ public class PlayerController : MonoBehaviour
     }
     void TryCast(AbilityDefinition ability) 
     {
-        if (isCasting) return;
+        if (playerActionState == UAState.PreCasting ||
+            playerActionState == UAState.CastingStart ||
+            playerActionState == UAState.CastingRecovery)
+            return;
+
         if (readyAt.TryGetValue(ability, out float t) && Time.time<t) return;
 
         Pointer pointer = Pointer.current;
@@ -164,24 +159,44 @@ public class PlayerController : MonoBehaviour
         //if (Physics.Raycast(ray, out RaycastHit hit, 200f, groundMask))
         if (Physics.Raycast(ray, out RaycastHit hit))
         {
-            StartCoroutine(CastRoutine(ability, hit.point));
+            castRoutine = StartCoroutine(CastRoutine(ability, hit.point));
         }
     }
-    private void CreateClickPool()
+    private IEnumerator CastRoutine(AbilityDefinition ability, Vector3 target)
     {
-        moveClickPool = new ObjectPool<GameObject>(
-                createFunc: () => Instantiate(moveClickPrefab),
-                actionOnGet: go => go.SetActive(true),
-                actionOnRelease: go => go.SetActive(false),
-                actionOnDestroy: go => DestroyImmediate(go),
-                defaultCapacity: 5, maxSize: 20);
+        //isCasting = true;
+        playerActionState = UAState.PreCasting;
+        playerAgent.isStopped = true;
 
-        linearTargetPool = new ObjectPool<GameObject>(
-                createFunc: () => Instantiate(linearTargetPrefab),
-                actionOnGet: go => go.SetActive(true),
-                actionOnRelease: go => go.SetActive(false),
-                actionOnDestroy: go => DestroyImmediate(go),
-                defaultCapacity: 1, maxSize: 2);
+        yield return new WaitForSeconds(ability.windupTime);
+
+        playerActionState = UAState.CastingStart;
+
+        yield return new WaitForSeconds(ability.castTime);
+
+        SpawnProjectile(ability, target);
+        readyAt[ability] = Time.time + ability.cooldownTime;
+
+        yield return new WaitForSeconds(ability.recoveryTime);
+
+        playerAgent.isStopped = false;
+        //isCasting = false;
+        playerActionState = playerAgent.hasPath == true ? UAState.Moving : UAState.Idle;
+    }
+    private void SpawnProjectile(AbilityDefinition ability, Vector3 target)
+    {
+        ProjectileDefinition projectileObject = ability.associatedProjectile;
+        Transform caster = transform;
+
+        //var pool = GetPool(projectileObject.projectilePrefab);
+        //GameObject projectileInstance = pool.Get();
+        //poolByInstance[projectileInstance] = pool;
+
+        //ProjectileController controller = projectileInstance.GetComponent<ProjectileController>();
+        //projectileInstance.SetActive(true);
+        //controller.CreateProjectile(projectileInstance, destroyProjectile, caster.position, target, projectileObject.projectileSpeed, projectileObject.projectileRange);
+
+        projectileSystem.Spawn(projectileObject, caster.position, target, team: 0, owner: new object());
     }
     private void OnCommitCommand(InputAction.CallbackContext context)
     {
@@ -209,6 +224,11 @@ public class PlayerController : MonoBehaviour
             GameObject marker = moveClickPool.Get();
             StartCoroutine(ShowMarker(marker, hit));
             playerAgent.SetDestination(hit.point);
+            if (playerActionState == UAState.PreCasting)
+            {
+                CancelCast();
+            }
+            playerActionState = UAState.Moving;
         }
     }
     private IEnumerator ShowMarker(GameObject marker, RaycastHit hit)
@@ -219,52 +239,92 @@ public class PlayerController : MonoBehaviour
 
         moveClickPool.Release(marker);
     }
-    private void OnDestroyProjectile(GameObject objectInstance)
+    private void OnStopCommand(InputAction.CallbackContext context)
     {
-        if (poolByInstance.TryGetValue(objectInstance, out var pool)) pool.Release(objectInstance);
+        switch (playerActionState)
+        {
+            case UAState.Moving:
+                if (playerAgent.hasPath) { playerAgent.ResetPath(); }
+                break;
+            case UAState.PreCasting:
+                CancelCast();
+                break;
+        }
     }
+    private void CancelCast()
+    {
+        if (castRoutine != null) { StopCoroutine(castRoutine); }
+        castRoutine = null;
+        playerActionState = UAState.Idle;
+        playerAgent.isStopped = false;
+    }
+    
+    //private void OnDestroyProjectile(GameObject objectInstance)
+    //{
+    //    if (poolByInstance.TryGetValue(objectInstance, out var pool)) pool.Release(objectInstance);
+    //}
     #endregion
 
-    private IEnumerator CastRoutine(AbilityDefinition ability, Vector3 target)
+    #region Helper methods
+
+    private void CreateClickPool()
     {
-        isCasting = true;
-        playerAgent.isStopped = true;
-        ProjectileDefinition projectileObject = ability.associatedProjectile;
-        Transform caster = transform;
-
-        yield return new WaitForSeconds(ability.castTime);
-
-        var pool = GetPool(projectileObject.projectilePrefab);
-        GameObject projectileInstance = pool.Get();
-        poolByInstance[projectileInstance] = pool;
-        //if (projectileInstance != null)
-        //{
-
-        ProjectileController controller = projectileInstance.GetComponent<ProjectileController>();
-        //projectileInstance.transform.SetPositionAndRotation(caster.position, caster.rotation);
-        projectileInstance.SetActive(true);
-        controller.CreateProjectile(projectileInstance, destroyProjectile, caster.position, target, projectileObject.projectileSpeed, projectileObject.projectileRange);
-        
-        //}
-
-        yield return new WaitForSeconds(ability.recoveryTime);
-
-        playerAgent.isStopped = false;
-        isCasting = false;
-        readyAt[ability] = Time.time + ability.cooldownTime;
-    }
-    ObjectPool<GameObject> GetPool(GameObject prefab)
-    {
-        if (!poolByPrefab.TryGetValue(prefab, out var pool))
-        {
-            pool = new ObjectPool<GameObject>(
-                createFunc: () => Instantiate(prefab),
+        moveClickPool = new ObjectPool<GameObject>(
+                createFunc: () => Instantiate(moveClickPrefab),
                 actionOnGet: go => go.SetActive(true),
                 actionOnRelease: go => go.SetActive(false),
                 actionOnDestroy: go => DestroyImmediate(go),
                 defaultCapacity: 5, maxSize: 20);
-            poolByPrefab[prefab] = pool;
-        }
-        return pool;
+
+        linearTargetPool = new ObjectPool<GameObject>(
+                createFunc: () => Instantiate(linearTargetPrefab),
+                actionOnGet: go => go.SetActive(true),
+                actionOnRelease: go => go.SetActive(false),
+                actionOnDestroy: go => DestroyImmediate(go),
+                defaultCapacity: 1, maxSize: 2);
     }
+
+    //ObjectPool<GameObject> GetPool(GameObject prefab)
+    //{
+    //    if (!poolByPrefab.TryGetValue(prefab, out var pool))
+    //    {
+    //        pool = new ObjectPool<GameObject>(
+    //            createFunc: () => Instantiate(prefab),
+    //            actionOnGet: go => go.SetActive(true),
+    //            actionOnRelease: go => go.SetActive(false),
+    //            actionOnDestroy: go => DestroyImmediate(go),
+    //            defaultCapacity: 5, maxSize: 20);
+    //        poolByPrefab[prefab] = pool;
+    //    }
+    //    return pool;
+    //}
+
+
+    #endregion
+
+    #region Obsolete score count
+    //private Rigidbody rb;
+    private int scoreCount = 0;
+    public TextMeshProUGUI scoreCountText;
+    void Start()
+    {
+        //rb = GetComponent<Rigidbody>();
+        SetCountText();
+    }
+    void SetCountText()
+    {
+        scoreCountText.text = "Score: " + scoreCount.ToString();
+    }
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.gameObject.CompareTag("PickUp"))
+        {
+            other.gameObject.SetActive(false);
+            scoreCount = scoreCount + 1;
+            SetCountText();
+        }
+
+    }
+    #endregion
+
 }

@@ -65,6 +65,16 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "StopCommand",
+                    "type": "Button",
+                    "id": "25c183b3-a76d-4c5c-a2c8-1f1e4c4d35af",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -197,6 +207,17 @@
                     "processors": "",
                     "groups": "",
                     "action": "CommitCommand",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "2ada1d0e-8674-4449-918f-31881d239629",
+                    "path": "<Keyboard>/s",
+                    "interactions": "Tap",
+                    "processors": "",
+                    "groups": "",
+                    "action": "StopCommand",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }
