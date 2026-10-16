@@ -22,10 +22,11 @@ public class LinearTargeting : MonoBehaviour
     [Header("Cast")]
     [SerializeField] private float castHeight = 1f;     // cast at body height, not at the feet
     [SerializeField] private float boxHalfHeight = 0.5f;
-    [SerializeField] private float startOffset = 0.5f;
-    [SerializeField] private float casterRadius = 0.5f;
+    //[SerializeField] private float startOffset = 0.5f;
+    //[SerializeField] private float casterRadius = 0.5f;
 
     private Transform caster;
+    private Unit _playerUnit;
     private float range, width;
     private LayerMask targetMask;
     private bool stopAtFirstHit;
@@ -36,13 +37,14 @@ public class LinearTargeting : MonoBehaviour
     public Vector3 Direction { get; private set; }
     //public event Action<Collider, Collider> TargetChanged;   // (old, new)
 
-    public void Initialize(Transform caster, float range, float width,
+    public void Initialize(Transform caster, Unit playerUnit, float range, float width,
                            LayerMask targetMask, ProjectileCollisionType collisionType = ProjectileCollisionType.Collide)
     {
         this.caster = caster;
         this.range = range;
         this.width = width;
         this.targetMask = targetMask;
+        _playerUnit = playerUnit;
         //this.stopAtFirstHit = stopAtFirstHit;
         switch (collisionType)
         {
@@ -78,17 +80,17 @@ public class LinearTargeting : MonoBehaviour
 
         // TODO: change from hardcode
         //float offset = casterRadius + (width * 0.5f) + bodyOffset;
-        float offset = casterRadius + startOffset;
+        //float offset = casterRadius + startOffset;
         //Vector3 adjustedPosition = caster.position + Direction * offset;
 
-        Vector3 adjustedPosition = ProjectileSystem.GetStartPoint(caster.position, Direction, casterRadius);
+        Vector3 adjustedPosition = ProjectileSystem.GetStartPoint(caster.position, Direction, _playerUnit.Radius);
 
         //transform.SetPositionAndRotation(caster.position, rot);
         transform.SetPositionAndRotation(adjustedPosition, rot);
 
 
         Vector3 origin = adjustedPosition + Vector3.up * castHeight;
-        Vector3 half = new(startOffset, boxHalfHeight, 0.01f);
+        Vector3 half = new(_playerUnit.Radius, boxHalfHeight, 0.01f);
 
         float length = range;
         Collider found = null;

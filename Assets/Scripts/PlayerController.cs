@@ -125,7 +125,7 @@ public class PlayerController : MonoBehaviour
 
         activeIndicator = linearTargetPool.Get().GetComponent<LinearTargeting>();
         ProjectileDefinition p = ability.associatedProjectile;
-        activeIndicator.Initialize(transform, p.projectileRange, p.projectileWidth, 0, p.collisionType);
+        activeIndicator.Initialize(transform, playerUnit, p.projectileRange, p.projectileWidth, 0, p.collisionType);
         // TODO: layerMask 0 should be replaced when LayerMask/collision topic is reached.
 
         isTargeting = true;

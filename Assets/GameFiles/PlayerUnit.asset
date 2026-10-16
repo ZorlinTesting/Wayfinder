@@ -12,6 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: af78ec89eac57ae4684e25f8101e9b4a, type: 3}
   m_Name: PlayerUnit
   m_EditorClassIdentifier: Assembly-CSharp::UnitDefinition
-  unitRadius: 1
+  unitRadius: 0.5
   team: 0
-  navAgent: {fileID: 0}

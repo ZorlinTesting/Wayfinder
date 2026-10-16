@@ -68,8 +68,7 @@ public class CastingSystem : MonoBehaviour
     {
         ProjectileDefinition projectileObject = ability.associatedProjectile;
 
-        projectileSystem.Spawn(projectileObject, caster.transform.position, target,
-            casterRadius: 0.5f, owner: caster);
+        projectileSystem.Spawn(projectileObject, caster.transform.position, target, owner: caster);
     }
     public void CancelCast()
     {

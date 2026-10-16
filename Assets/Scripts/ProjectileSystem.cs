@@ -111,7 +111,7 @@ public class ProjectileSystem : MonoBehaviour
             p.visual.transform.SetPositionAndRotation(
                 Vector3.Lerp(p.prevPos, p.pos, a), Quaternion.LookRotation(p.dir));
     }
-    public void Spawn(ProjectileDefinition def, Vector3 origin, Vector3 target, float casterRadius, Unit owner)
+    public void Spawn(ProjectileDefinition def, Vector3 origin, Vector3 target, Unit owner)
     {
         Vector3 flat = new(target.x - origin.x, 0f, target.z - origin.z);
         if (flat.sqrMagnitude < 1e-6f) return;
@@ -125,7 +125,7 @@ public class ProjectileSystem : MonoBehaviour
         //p.pos = p.prevPos = origin + p.dir * (casterRadius + p.Radius);     // 16-10-2026 added casterRadius, removed hardcoded offset
 
         // leading edge begins at the indicator start; body extends back toward the caster
-        Vector3 start = GetStartPoint(origin, p.dir, casterRadius);
+        Vector3 start = GetStartPoint(origin, p.dir, owner.Radius);
         p.pos = p.prevPos = start - p.dir * p.HalfLength;
 
         p.team = owner.Team; p.owner = owner;
