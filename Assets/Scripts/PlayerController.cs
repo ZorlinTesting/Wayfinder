@@ -25,8 +25,10 @@ public enum UAState { Idle, Moving, PreCasting, CastingStart, CastingRecovery }
 
 public class PlayerController : MonoBehaviour
 {
-    public NavMeshAgent playerAgent;
-    private ProjectileSystem projectileSystem;
+    //public NavMeshAgent playerAgent;
+    [SerializeField] private ProjectileSystem projectileSystem;
+    [SerializeField] private CastingSystem castingSystem;
+
     [SerializeField] private List<AbilityBinding> unitAbillities;
 
     //private readonly Dictionary<GameObject, ObjectPool<GameObject>> poolByPrefab = new();
@@ -35,7 +37,6 @@ public class PlayerController : MonoBehaviour
     private readonly Dictionary<AbilityDefinition, float> readyAt = new();   // runtime state, separate from definitions
     private ObjectPool<GameObject> moveClickPool;
     private ObjectPool<GameObject> linearTargetPool;
-    private GameObject linearTargetPoolInstance;
 
 
     [SerializeField] private GameObject moveClickPrefab;
@@ -44,11 +45,14 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float markerClickSec = 0.2f;
     private Camera m_Camera;
     //private bool isCasting;
-    private UAState playerActionState = UAState.Idle;
+    //private UAState playerActionState = UAState.Idle;
     //private Action<GameObject> destroyProjectile;
     private InputAction moveAction;
     private InputAction stopAction;
     private InputAction commitAction;
+
+    [SerializeField] private UnitDefinition unitDef;
+    private Unit playerUnit;
 
     void Awake()
     {
@@ -56,9 +60,11 @@ public class PlayerController : MonoBehaviour
         moveAction = InputSystem.actions.FindAction("MoveCommand");
         stopAction = InputSystem.actions.FindAction("StopCommand");
         commitAction = InputSystem.actions.FindAction("CommitCommand");
-        playerAgent = GetComponent<NavMeshAgent>();
-        projectileSystem = GetComponent<ProjectileSystem>();
+        //playerAgent = GetComponent<NavMeshAgent>();
         CreateClickPool();
+
+        playerUnit = gameObject.GetComponent<Unit>();
+        playerUnit.def = unitDef;
     }
     void OnEnable()
     {
@@ -75,7 +81,7 @@ public class PlayerController : MonoBehaviour
 
             Action<InputAction.CallbackContext> handler = item.castMode == CastMode.ShowIndicator
                 ? _ => ShowIndicator(ability)
-                : _ => TryCast(ability);
+                : _ => castingSystem.TryCast(ability, playerUnit);
 
             newAction.performed += handler;
             bindings.Add((newAction, handler));
@@ -97,7 +103,6 @@ public class PlayerController : MonoBehaviour
     #region Event Handlers 
     private bool isTargeting;
     private AbilityDefinition aimedAbility;
-    private Coroutine castRoutine;
 
     // proposed by agent
     //void ShowIndicator(AbilityDefinition a)
@@ -114,8 +119,9 @@ public class PlayerController : MonoBehaviour
     private LinearTargeting activeIndicator;
     void ShowIndicator(AbilityDefinition ability)
     {
+        if (isTargeting) return;
         // TODO: targeting display should only be available if the spell is castable (not on cooldown)
-        if (playerActionState == UAState.PreCasting) return;
+        if (playerUnit.actionState == UAState.PreCasting) return;
 
         activeIndicator = linearTargetPool.Get().GetComponent<LinearTargeting>();
         ProjectileDefinition p = ability.associatedProjectile;
@@ -124,7 +130,6 @@ public class PlayerController : MonoBehaviour
 
         isTargeting = true;
         aimedAbility = ability;
-        
     }
     private void ReleaseIndicator()
     {
@@ -143,61 +148,8 @@ public class PlayerController : MonoBehaviour
         if (Physics.Raycast(ray, out var hit))   // ground only
                 activeIndicator.Tick(hit.point);
     }
-    void TryCast(AbilityDefinition ability) 
-    {
-        if (playerActionState == UAState.PreCasting ||
-            playerActionState == UAState.CastingStart ||
-            playerActionState == UAState.CastingRecovery)
-            return;
+    
 
-        if (readyAt.TryGetValue(ability, out float t) && Time.time<t) return;
-
-        Pointer pointer = Pointer.current;
-        if (pointer == null) return;
-
-        Ray ray = m_Camera.ScreenPointToRay(pointer.position.ReadValue());
-        //if (Physics.Raycast(ray, out RaycastHit hit, 200f, groundMask))
-        if (Physics.Raycast(ray, out RaycastHit hit))
-        {
-            castRoutine = StartCoroutine(CastRoutine(ability, hit.point));
-        }
-    }
-    private IEnumerator CastRoutine(AbilityDefinition ability, Vector3 target)
-    {
-        //isCasting = true;
-        playerActionState = UAState.PreCasting;
-        playerAgent.isStopped = true;
-
-        yield return new WaitForSeconds(ability.windupTime);
-
-        playerActionState = UAState.CastingStart;
-
-        yield return new WaitForSeconds(ability.castTime);
-
-        SpawnProjectile(ability, target);
-        readyAt[ability] = Time.time + ability.cooldownTime;
-
-        yield return new WaitForSeconds(ability.recoveryTime);
-
-        playerAgent.isStopped = false;
-        //isCasting = false;
-        playerActionState = playerAgent.hasPath == true ? UAState.Moving : UAState.Idle;
-    }
-    private void SpawnProjectile(AbilityDefinition ability, Vector3 target)
-    {
-        ProjectileDefinition projectileObject = ability.associatedProjectile;
-        Transform caster = transform;
-
-        //var pool = GetPool(projectileObject.projectilePrefab);
-        //GameObject projectileInstance = pool.Get();
-        //poolByInstance[projectileInstance] = pool;
-
-        //ProjectileController controller = projectileInstance.GetComponent<ProjectileController>();
-        //projectileInstance.SetActive(true);
-        //controller.CreateProjectile(projectileInstance, destroyProjectile, caster.position, target, projectileObject.projectileSpeed, projectileObject.projectileRange);
-
-        projectileSystem.Spawn(projectileObject, caster.position, target, team: 0, owner: new object());
-    }
     private void OnCommitCommand(InputAction.CallbackContext context)
     {
         Pointer pointer = Pointer.current;
@@ -205,7 +157,7 @@ public class PlayerController : MonoBehaviour
 
         if (isTargeting)
         {
-            TryCast(aimedAbility);
+            castingSystem.TryCast(aimedAbility, playerUnit);
             isTargeting = false;
             ReleaseIndicator();
         }
@@ -223,14 +175,16 @@ public class PlayerController : MonoBehaviour
         {
             GameObject marker = moveClickPool.Get();
             StartCoroutine(ShowMarker(marker, hit));
-            playerAgent.SetDestination(hit.point);
-            if (playerActionState == UAState.PreCasting)
+            playerUnit.NavAgent.SetDestination(hit.point);
+
+            if (playerUnit.actionState == UAState.PreCasting)
             {
-                CancelCast();
+                castingSystem.CancelCast();
             }
-            playerActionState = UAState.Moving;
+            playerUnit.actionState = UAState.Moving;
         }
     }
+
     private IEnumerator ShowMarker(GameObject marker, RaycastHit hit)
     {
         marker.GetComponent<MoveMarker>().Play(hit.point, hit.normal);
@@ -241,28 +195,17 @@ public class PlayerController : MonoBehaviour
     }
     private void OnStopCommand(InputAction.CallbackContext context)
     {
-        switch (playerActionState)
+        switch (playerUnit.actionState)
         {
             case UAState.Moving:
-                if (playerAgent.hasPath) { playerAgent.ResetPath(); }
+                if (playerUnit.NavAgent.hasPath) { playerUnit.NavAgent.ResetPath(); }
                 break;
             case UAState.PreCasting:
-                CancelCast();
+                castingSystem.CancelCast();
                 break;
         }
     }
-    private void CancelCast()
-    {
-        if (castRoutine != null) { StopCoroutine(castRoutine); }
-        castRoutine = null;
-        playerActionState = UAState.Idle;
-        playerAgent.isStopped = false;
-    }
-    
-    //private void OnDestroyProjectile(GameObject objectInstance)
-    //{
-    //    if (poolByInstance.TryGetValue(objectInstance, out var pool)) pool.Release(objectInstance);
-    //}
+
     #endregion
 
     #region Helper methods

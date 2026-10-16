@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 1373665174391175097}
   - component: {fileID: 8376485680655752962}
   - component: {fileID: 3651857702892572042}
-  m_Layer: 0
+  m_Layer: 11
   m_Name: Pickup
   m_TagString: PickUp
   m_Icon: {fileID: 0}

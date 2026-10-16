@@ -369,8 +369,14 @@ FodyWeavers.xsd
 .Packages/
 .ProjectSettings/
 .Temp/
-/Assets
+
 /Library
 /ProjectSettings
 /Temp
 /UserSettings
+/Assets/Matthew Guz/
+/Assets/Settings/
+/Assets/TextMesh Pro/
+/Assets/TutorialInfo/
+/Assets/_Recovery/
+

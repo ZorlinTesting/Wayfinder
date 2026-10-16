@@ -1,0 +1,10 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.AI;
+
+[CreateAssetMenu(fileName = "UnitDefinition", menuName = "Game/Unit", order = 2)]
+public class UnitDefinition : ScriptableObject
+{
+    public float unitRadius = 1.0f;
+    public int team;
+}
