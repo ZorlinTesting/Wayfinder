@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 3908396195187575674}
   - component: {fileID: 6231621526722185349}
   - component: {fileID: 5717631005478086289}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: Capsule
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -126,7 +126,7 @@ GameObject:
   - component: {fileID: 832492285366328546}
   - component: {fileID: 4484315944190689697}
   - component: {fileID: 5020116912633686432}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: Sphere
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -236,7 +236,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2983152643137278614}
   - component: {fileID: 7121313184110818382}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: Projectile
   m_TagString: Untagged
   m_Icon: {fileID: 0}

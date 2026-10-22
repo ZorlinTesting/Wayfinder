@@ -4,7 +4,9 @@ using UnityEngine.Pool;
 public enum AbilityTargetType
 {
     Targeted,
-    Linear
+    Linear,
+    Area,
+    Flash
 }
 public enum AbilityCastType
 {
@@ -32,5 +34,6 @@ public class AbilityDefinition : ScriptableObject
     public AbilityCastType abilityCastType = AbilityCastType.Tap;
     public float windupTime, castTime, recoveryTime, cooldownTime;
     public ProjectileDefinition associatedProjectile;
+    public AreaDefinition associatedArea;
 }
 

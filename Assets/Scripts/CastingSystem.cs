@@ -19,6 +19,7 @@ public struct CastTarget
 public class CastingSystem : MonoBehaviour
 {
     [SerializeField] private ProjectileSystem projectileSystem;
+    [SerializeField] private AreaSystem areaSystem;
 
     private Coroutine castRoutine;
     private (Unit caster, Coroutine castRoutine) castReference = new ();
@@ -48,9 +49,9 @@ public class CastingSystem : MonoBehaviour
                 point = hit.point,
                 unit = hit.collider.GetComponentInParent<Unit>()
             };
-            Debug.Log($"Unit position: {target.unit.transform.position}");
-            bool homing = ability.associatedProjectile.projectileType == ProjectileTargetType.Homing;
-            if (homing && (target.unit == null || !target.unit.IsTargetable)) return;
+            //Debug.Log($"Unit position: {target.unit.transform.position}");
+
+            if (!HasValidTarget(ability, target)) return;
 
             castRoutine = StartCoroutine(CastRoutine(ability, caster, target));
             castReference = (caster, castRoutine);
@@ -58,11 +59,11 @@ public class CastingSystem : MonoBehaviour
     }
     private IEnumerator CastRoutine(AbilityDefinition ability, Unit caster, CastTarget target)
     {
-        if (ability.associatedProjectile.projectileType == ProjectileTargetType.Homing && target.unit == null)
-        {
-            ExitCast(caster);
-            yield break;
-        }
+        //if (ability.associatedProjectile.projectileType == ProjectileTargetType.Homing && target.unit == null)
+        //{
+        //    ExitCast(caster);
+        //    yield break;
+        //}
         //isCasting = true;
         caster.actionState = UAState.PreCasting;
         caster.NavAgent.isStopped = true;
@@ -73,14 +74,26 @@ public class CastingSystem : MonoBehaviour
 
         yield return new WaitForSeconds(ability.castTime);
 
-        bool homing = ability.associatedProjectile.projectileType == ProjectileTargetType.Homing;
-        if (homing && (target.unit == null || !target.unit.IsTargetable))
+        if (!HasValidTarget(ability, target))
         {
-            ExitCast(caster);      // fizzle: no projectile, no cooldown spent
+            ExitCast(caster);   // fizzle: no projectile, no cooldown spent
             yield break;
         }
 
-        SpawnProjectile(ability, caster, target);
+        // COMMENT: this should not be here permanently
+        // Ability effects should be its own system to allow for compound abilities
+        switch (ability.abilityTargetType)
+        {
+            case AbilityTargetType.Linear:
+                SpawnProjectile(ability, caster, target);
+                break;
+            case AbilityTargetType.Area:
+                SpawnArea(ability, caster, target);
+                break;
+            case AbilityTargetType.Flash:
+                BlinkUnit(ability, caster, target);
+                break;
+        }
         caster.readyAt[ability] = Time.time + ability.cooldownTime;
 
         caster.actionState = UAState.CastingRecovery;
@@ -97,8 +110,20 @@ public class CastingSystem : MonoBehaviour
     private void SpawnProjectile(AbilityDefinition ability, Unit caster, CastTarget target)
     {
         ProjectileDefinition projectileObject = ability.associatedProjectile;
+        projectileSystem.Spawn(projectileObject, caster, target);
+    }
+    private void SpawnArea(AbilityDefinition ability, Unit caster, CastTarget target)
+    {
+        AreaDefinition areaObject = ability.associatedArea;
+        areaSystem.Spawn(areaObject, caster, target);
+    }
 
-        projectileSystem.Spawn(projectileObject, caster.transform.position, target, owner: caster);
+    // temporary test
+    private void BlinkUnit(AbilityDefinition ability, Unit caster, CastTarget target)
+    {
+        //caster.NavAgent.SetDestination(target.point);
+        caster.transform.position = target.point;
+        caster.NavAgent.SetDestination(target.point);
     }
     public void CancelCast()
     {
@@ -106,5 +131,14 @@ public class CastingSystem : MonoBehaviour
         castRoutine = null;
         castReference.caster.actionState = UAState.Idle;
         castReference.caster.NavAgent.isStopped = false;
+    }
+
+    bool HasValidTarget(AbilityDefinition ability, CastTarget target)
+    {
+        if (ability.abilityTargetType != AbilityTargetType.Linear) return true;   // Area: point or unit both fine
+        var proj = ability.associatedProjectile;
+        if (proj == null) return false;                                           // misconfigured asset
+        if (proj.projectileType != ProjectileTargetType.Homing) return true;
+        return target.unit != null && target.unit.IsTargetable;
     }
 }

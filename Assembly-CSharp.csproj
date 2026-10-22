@@ -54,6 +54,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Assets\Scripts\PlayerCaster.cs" />
+    <Compile Include="Assets\Scripts\AreaSystem.cs" />
     <Compile Include="Assets\Scripts\EnemyMovement.cs" />
     <Compile Include="Assets\Scripts\LinearTargeting.cs" />
     <Compile Include="Assets\Scripts\NpcMover.cs" />
@@ -67,8 +68,10 @@
     <Compile Include="Assets\Scripts\ProjectileSystem.cs" />
     <Compile Include="Assets\Scripts\CastingSystem.cs" />
     <Compile Include="Assets\Matthew Guz\Select Character\Scene Demo\Script\CameraRotation.cs" />
+    <Compile Include="Assets\Scripts\TargetRules.cs" />
     <Compile Include="Assets\Scripts\ProjectileController.cs" />
     <Compile Include="Assets\Models\ProjectileDefinition.cs" />
+    <Compile Include="Assets\Models\AreaDefinition.cs" />
     <Compile Include="Assets\Matthew Guz\Select Character\Scripts\ActivateWithClick.cs" />
     <Compile Include="Assets\Scripts\PickupRotate.cs" />
     <Compile Include="Assets\Scripts\CameraController.cs" />

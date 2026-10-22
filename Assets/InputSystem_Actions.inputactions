@@ -75,6 +75,26 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "Cast3",
+                    "type": "Button",
+                    "id": "7d1b347c-6284-4243-a272-6ebfd0238048",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "Cast4",
+                    "type": "Button",
+                    "id": "becee010-861a-4278-8a96-1183747ff95f",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -218,6 +238,28 @@
                     "processors": "",
                     "groups": "",
                     "action": "StopCommand",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "61f8360d-6be6-4d15-b681-54e34dbeddb1",
+                    "path": "<Keyboard>/e",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Cast3",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "73024bc8-8e8d-4378-8a60-73d00f164b47",
+                    "path": "<Keyboard>/r",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Cast4",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

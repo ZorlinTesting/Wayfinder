@@ -7,7 +7,7 @@ public class Projectile
     public ProjectileDefinition def;          // shared, read-only
     public Vector3 prevPos, pos, dir;         // runtime
     public float remainingRange;              // runtime
-    public int team; public object owner;     // per-cast
+    public int team; public Unit owner;     // per-cast
     public Unit target;
     public Vector3 lastTargetPoint;
     public GameObject visual;
@@ -44,7 +44,7 @@ public class ProjectileSystem : MonoBehaviour
             maxSize: 256);
 
     }
-    [SerializeField] LayerMask hitMask;      // units + walls
+    [SerializeField] LayerMask hitMask; // do not remove, links engine to collision & projectile system
 
     // stores an array of all hits by a sphereCast
     readonly RaycastHit[] hits = new RaycastHit[16];
@@ -65,9 +65,6 @@ public class ProjectileSystem : MonoBehaviour
                 case ProjectileTargetType.Skillshot: dead = StepSkillshot(p, dt); break;
                 case ProjectileTargetType.Homing: dead = StepHoming(p, dt); break;
             }
-
-            
-
 
             if (dead) Despawn(i);
         }
@@ -147,7 +144,7 @@ public class ProjectileSystem : MonoBehaviour
 
         if (arrived)
         {
-            if (valid && IsValidTarget(p, p.target)) ApplyHit(p, p.target);  // revalidate team at impact
+            if (valid && TargetRules.IsValid(p.target, p.team, p.Friendly)) TargetRules.ApplyHit(p, p.target);  // revalidate team at impact
             return true;                                                      // hit or fizzle, either way done
         }
         return p.remainingRange <= 0f;                                        // range acts as lifetime cap
@@ -159,49 +156,34 @@ public class ProjectileSystem : MonoBehaviour
             p.visual.transform.SetPositionAndRotation(
                 Vector3.Lerp(p.prevPos, p.pos, a), Quaternion.LookRotation(p.dir));
     }
-    public void Spawn(ProjectileDefinition def, Vector3 origin, CastTarget target, Unit owner)
+    public void Spawn(ProjectileDefinition def, Unit owner, CastTarget target)
     {
-        //Vector3 flat = Vector3.zero;
-
-        //if (def.projectileType == ProjectileTargetType.Homing)
-        //{
-        //    Vector3 pos = target.unit.transform.position;
-        //    flat = new(pos.x - origin.x, 0f, pos.z - origin.z);
-        //}
-        //else if (def.projectileType == ProjectileTargetType.Skillshot)
-        //{
-        //    flat = new(target.point.x - origin.x, 0f, target.point.z - origin.z);
-        //}
-
-        //Vector3 flat = new(target.x - origin.x, 0f, target.z - origin.z);
-
-        // Spawn: changed lines
         bool homing = def.projectileType == ProjectileTargetType.Homing;
+        if (homing && (target.unit == null || !target.unit.IsTargetable)) return;   // defensive guard
+
+        Vector3 origin = owner.transform.position;
         Vector3 aim = homing ? target.unit.transform.position : target.point;
         Vector3 flat = new(aim.x - origin.x, 0f, aim.z - origin.z);
 
         if (flat.sqrMagnitude < 1e-6f) return;
 
         var p = projectilePool.Get();
+        p.def = def;
         p.target = homing ? target.unit : null;
 
-        if (def.projectileType == ProjectileTargetType.Homing)
-        {
-            p.dir = target.unit.transform.position.normalized;
+        //if (def.projectileType == ProjectileTargetType.Homing)
+        //{
+        //    p.dir = target.unit.transform.position.normalized;
 
-        }
-        else if (def.projectileType == ProjectileTargetType.Skillshot)
-        {
-            p.dir = flat.normalized;
-        }
+        //}
+        //else if (def.projectileType == ProjectileTargetType.Skillshot)
+        //{
+        //    p.dir = flat.normalized;
+        //}
+        p.dir = flat.normalized;                       // initial heading; StepHoming re-aims each tick
 
         p.lastTargetPoint = aim;
-        p.def = def;
-        //p.dir = flat.normalized;
         p.remainingRange = def.projectileRange;       // clamped variant: Min(dist, range)
-
-        //p.pos = p.prevPos = origin + p.dir * (p.radius + 0.05f);
-        //p.pos = p.prevPos = origin + p.dir * (casterRadius + p.Radius);     // 16-10-2026 added casterRadius, removed hardcoded offset
 
         // leading edge begins at the indicator start; body extends back toward the caster
         Vector3 start = GetStartPoint(origin, p.dir, owner.Radius);
@@ -241,35 +223,13 @@ public class ProjectileSystem : MonoBehaviour
         return p.Friendly ? same : !same;     // owner-on-friendly-shots rule still undecided
     }
 
-    void ApplyHit(Projectile p, Unit target) { /* TODO: HitInfo -> target.Health.Apply */ }
     bool TryHit(Projectile p, RaycastHit hit)   // skillshot path now reuses the same rule
     {
         Unit target = hit.collider.GetComponentInParent<Unit>();
-        if (target == null || !IsValidTarget(p, target)) return false;
-        ApplyHit(p, target);
+        if (target == null || TargetRules.IsValid(target, p.team, p.Friendly)) return false;
+        TargetRules.ApplyHit(p, target);
         return true;
     }
-    //bool TryHit(Projectile p, RaycastHit hit)
-    //{
-    //    // checks the collider's own object, then each parent
-    //    Unit target = hit.collider.GetComponentInParent<Unit>();
-    //    if (target == null) return false;          // not a unit: ignore
-
-    //    bool sameTeam = target.Team == p.team;
-
-    //    if (p.Friendly)
-    //    {
-    //        if (!sameTeam) return false;               // heals/buffs skip enemies
-    //        // if friendly shots should not affect the caster: if (target == p.owner) return false;
-    //    }
-    //    else
-    //    {
-    //        if (sameTeam) return false;                // damage skips allies (owner is on the same team)
-    //    }
-
-    //    // TODO: apply damage, e.g. target.TakeDamage(...)
-    //    return true;
-    //}
 
     static void SortByDistance(RaycastHit[] a, int n)
     {
