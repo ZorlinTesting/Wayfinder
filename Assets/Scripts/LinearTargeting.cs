@@ -60,13 +60,6 @@ public class LinearTargeting : MonoBehaviour
         //ApplyColor(false);
         Direction = caster.forward;
         Tick(caster.position + caster.forward);   // valid initial state
-
-        Vector3 flat = new(caster.forward.x, 0f, caster.forward.z);
-        Vector3 dir = flat.normalized;                       // guard against zero length if needed
-
-
-        //Direction = dir;
-        //Tick(caster.position + dir * offset);
     }
 
     public void Tick(Vector3 cursorPoint)
@@ -78,14 +71,8 @@ public class LinearTargeting : MonoBehaviour
         Direction = flat.normalized;
         Quaternion rot = Quaternion.LookRotation(Direction);
 
-        // TODO: change from hardcode
-        //float offset = casterRadius + (width * 0.5f) + bodyOffset;
-        //float offset = casterRadius + startOffset;
-        //Vector3 adjustedPosition = caster.position + Direction * offset;
 
         Vector3 adjustedPosition = ProjectileSystem.GetStartPoint(caster.position, Direction, _playerUnit.Radius);
-
-        //transform.SetPositionAndRotation(caster.position, rot);
         transform.SetPositionAndRotation(adjustedPosition, rot);
 
 

@@ -25,14 +25,11 @@ public enum UAState { Idle, Moving, PreCasting, CastingStart, CastingRecovery }
 
 public class PlayerController : MonoBehaviour
 {
-    //public NavMeshAgent playerAgent;
     [SerializeField] private ProjectileSystem projectileSystem;
     [SerializeField] private CastingSystem castingSystem;
 
     [SerializeField] private List<AbilityBinding> unitAbillities;
 
-    //private readonly Dictionary<GameObject, ObjectPool<GameObject>> poolByPrefab = new();
-    //private readonly Dictionary<GameObject, ObjectPool<GameObject>> poolByInstance = new();
     private readonly List<(InputAction action, Action<InputAction.CallbackContext> handler)> bindings = new();
     private readonly Dictionary<AbilityDefinition, float> readyAt = new();   // runtime state, separate from definitions
     private ObjectPool<GameObject> moveClickPool;
@@ -44,9 +41,6 @@ public class PlayerController : MonoBehaviour
 
     [SerializeField] private float markerClickSec = 0.2f;
     private Camera m_Camera;
-    //private bool isCasting;
-    //private UAState playerActionState = UAState.Idle;
-    //private Action<GameObject> destroyProjectile;
     private InputAction moveAction;
     private InputAction stopAction;
     private InputAction commitAction;
@@ -60,7 +54,6 @@ public class PlayerController : MonoBehaviour
         moveAction = InputSystem.actions.FindAction("MoveCommand");
         stopAction = InputSystem.actions.FindAction("StopCommand");
         commitAction = InputSystem.actions.FindAction("CommitCommand");
-        //playerAgent = GetComponent<NavMeshAgent>();
         CreateClickPool();
 
         playerUnit = gameObject.GetComponent<Unit>();
@@ -72,7 +65,6 @@ public class PlayerController : MonoBehaviour
         stopAction.performed += OnStopCommand;
         commitAction.performed += OnCommitCommand;
 
-        //destroyProjectile += OnDestroyProjectile;
 
         foreach (AbilityBinding item in unitAbillities)
         {
@@ -92,7 +84,6 @@ public class PlayerController : MonoBehaviour
         moveAction.performed -= OnMoveCommand;
         stopAction.performed -= OnStopCommand;
         commitAction.performed -= OnCommitCommand;
-        //destroyProjectile -= OnDestroyProjectile;
 
         foreach (var (action, handler) in bindings)
             action.performed -= handler;
@@ -103,17 +94,6 @@ public class PlayerController : MonoBehaviour
     #region Event Handlers 
     private bool isTargeting;
     private AbilityDefinition aimedAbility;
-
-    // proposed by agent
-    //void ShowIndicator(AbilityDefinition a)
-    //{
-    //    if (isCasting) return;
-    //    ReleaseIndicator();                       // if one is already active
-    //    activeIndicator = linearTargetPool.Get().GetComponent<LinearTargeting>();
-    //    activeIndicator.Initialize(transform, a.range, a.width, a.targetMask, a.stopAtFirstHit);
-    //    activeIndicator.TargetChanged += OnTargetChanged;
-    //    isTargeting = true; aimedAbility = a;
-    //}
 
     // TODO: change from LinearTargeting to general targeting to accommodate future targeting types.
     private LinearTargeting activeIndicator;
@@ -126,7 +106,6 @@ public class PlayerController : MonoBehaviour
         activeIndicator = linearTargetPool.Get().GetComponent<LinearTargeting>();
         ProjectileDefinition p = ability.associatedProjectile;
         activeIndicator.Initialize(transform, playerUnit, p.projectileRange, p.projectileWidth, 0, p.collisionType);
-        // TODO: layerMask 0 should be replaced when LayerMask/collision topic is reached.
 
         isTargeting = true;
         aimedAbility = ability;
@@ -226,21 +205,6 @@ public class PlayerController : MonoBehaviour
                 actionOnDestroy: go => DestroyImmediate(go),
                 defaultCapacity: 1, maxSize: 2);
     }
-
-    //ObjectPool<GameObject> GetPool(GameObject prefab)
-    //{
-    //    if (!poolByPrefab.TryGetValue(prefab, out var pool))
-    //    {
-    //        pool = new ObjectPool<GameObject>(
-    //            createFunc: () => Instantiate(prefab),
-    //            actionOnGet: go => go.SetActive(true),
-    //            actionOnRelease: go => go.SetActive(false),
-    //            actionOnDestroy: go => DestroyImmediate(go),
-    //            defaultCapacity: 5, maxSize: 20);
-    //        poolByPrefab[prefab] = pool;
-    //    }
-    //    return pool;
-    //}
 
 
     #endregion

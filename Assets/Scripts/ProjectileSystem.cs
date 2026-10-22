@@ -8,6 +8,8 @@ public class Projectile
     public Vector3 prevPos, pos, dir;         // runtime
     public float remainingRange;              // runtime
     public int team; public object owner;     // per-cast
+    public Unit target;
+    public Vector3 lastTargetPoint;
     public GameObject visual;
     public bool Friendly => def.targetUnit == ProjectileUnitTarget.Friend;
     public bool Pierce => def.collisionType == ProjectileCollisionType.Pierce;
@@ -18,7 +20,7 @@ public class Projectile
     // TODO: add speed multiplier to projectile class to allow for acceleration
     // TODO: add radius multiplier to projectile class to allow for resizing
 
-    public void Reset() { def = null; visual = null; owner = null; remainingRange = 0f; }
+    public void Reset() { def = null; visual = null; owner = null; remainingRange = 0f; target = null; lastTargetPoint = Vector3.zero; }
 
 }
 
@@ -54,56 +56,102 @@ public class ProjectileSystem : MonoBehaviour
         // for each projectile in active list
         for (int i = active.Count - 1; i >= 0; i--)
         {
+
             var p = active[i];
-            float step = Mathf.Min(p.Speed * dt, p.remainingRange);
-            p.prevPos = p.pos;
-
-            // sweep from the leading sphere so its front coincides with the visual's front
-            Vector3 sweepOrigin = p.pos + p.dir * (p.HalfLength - p.Radius);
-
             bool dead = false;
 
-            // check for collision in the next step
-            int n = Physics.SphereCastNonAlloc(
-                origin: sweepOrigin, 
-                radius: p.Radius,
-                direction: p.dir, 
-                results: hits,
-                maxDistance: step,
-                layerMask: hitMask);
-            if (n > 0)
+            switch (p.def.projectileType)
             {
-                SortByDistance(hits, n);
-
-                // for all hit objects
-                for (int h = 0; h < n; h++)
-                {
-                    //Debug.Log($"HIT: {hits[h].collider.gameObject.GetComponent<Unit>()}");
-
-                    // filters owner/team, applies damage
-                    if (!TryHit(p, hits[h])) continue;
-                    if (!p.Pierce)
-                    {
-                        // kill projectile on collide
-                        p.pos += p.dir * hits[h].distance; // stop with leading edge at the contact point
-                        dead = true;    
-                        break;
-                    }
-                }
+                case ProjectileTargetType.Skillshot: dead = StepSkillshot(p, dt); break;
+                case ProjectileTargetType.Homing: dead = StepHoming(p, dt); break;
             }
 
-            if (!dead)
-            {
-                p.pos += p.dir * step;
-                p.remainingRange -= step;
+            
 
-                // kill projectile on max range
-                dead = p.remainingRange <= 0f;
-            }
+
             if (dead) Despawn(i);
         }
     }
 
+    bool StepSkillshot(Projectile p, float dt)
+    {
+        float step = Mathf.Min(p.Speed * dt, p.remainingRange);
+        p.prevPos = p.pos;
+
+        // sweep from the leading sphere so its front coincides with the visual's front
+        Vector3 sweepOrigin = p.pos + p.dir * (p.HalfLength - p.Radius);
+
+        bool dead = false;
+
+        // check for collision in the next step
+        int n = Physics.SphereCastNonAlloc(
+            origin: sweepOrigin,
+            radius: p.Radius,
+            direction: p.dir,
+            results: hits,
+            maxDistance: step,
+            layerMask: hitMask);
+        if (n > 0)
+        {
+            SortByDistance(hits, n);
+
+            // for all hit objects
+            for (int h = 0; h < n; h++)
+            {
+                //Debug.Log($"HIT: {hits[h].collider.gameObject.GetComponent<Unit>()}");
+
+                // filters owner/team, applies damage
+                if (!TryHit(p, hits[h])) continue;
+                if (!p.Pierce)
+                {
+                    // kill projectile on collide
+                    p.pos += p.dir * hits[h].distance; // stop with leading edge at the contact point
+                    dead = true;
+                    break;
+                }
+            }
+        }
+
+        if (!dead)
+        {
+            p.pos += p.dir * step;
+            p.remainingRange -= step;
+
+            // kill projectile on max range
+            dead = p.remainingRange <= 0f;
+        }
+
+        return dead;
+    }
+    bool StepHoming(Projectile p, float dt)
+    {
+        p.prevPos = p.pos;
+
+        bool valid = p.target != null && p.target.IsTargetable;   // destroyed units compare == null
+        Vector3 aim = valid ? p.target.transform.position : p.lastTargetPoint;
+        if (valid) p.lastTargetPoint = aim;
+
+        Vector3 front = p.pos + p.dir * (p.HalfLength - p.Radius);
+        Vector3 to = aim - front;
+        float dist = to.magnitude;
+        if (dist > 1e-4f) p.dir = to / dist;                      // keep old heading if on top of the target
+
+        float contact = valid ? p.target.Radius + p.Radius : 0f;  // invalid: fly to the last point
+        float gap = dist - contact;
+        float step = Mathf.Min(p.Speed * dt, p.remainingRange);
+        bool arrived = gap <= step;
+        if (arrived) step = Mathf.Max(gap, 0f);
+
+        p.pos += p.dir * step;
+        p.remainingRange -= step;
+
+        if (arrived)
+        {
+            if (valid && IsValidTarget(p, p.target)) ApplyHit(p, p.target);  // revalidate team at impact
+            return true;                                                      // hit or fizzle, either way done
+        }
+        return p.remainingRange <= 0f;                                        // range acts as lifetime cap
+    }
     void Update() // visuals, interpolated between fixed ticks
     {
         float a = Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime);
@@ -111,14 +159,45 @@ public class ProjectileSystem : MonoBehaviour
             p.visual.transform.SetPositionAndRotation(
                 Vector3.Lerp(p.prevPos, p.pos, a), Quaternion.LookRotation(p.dir));
     }
-    public void Spawn(ProjectileDefinition def, Vector3 origin, Vector3 target, Unit owner)
+    public void Spawn(ProjectileDefinition def, Vector3 origin, CastTarget target, Unit owner)
     {
-        Vector3 flat = new(target.x - origin.x, 0f, target.z - origin.z);
+        //Vector3 flat = Vector3.zero;
+
+        //if (def.projectileType == ProjectileTargetType.Homing)
+        //{
+        //    Vector3 pos = target.unit.transform.position;
+        //    flat = new(pos.x - origin.x, 0f, pos.z - origin.z);
+        //}
+        //else if (def.projectileType == ProjectileTargetType.Skillshot)
+        //{
+        //    flat = new(target.point.x - origin.x, 0f, target.point.z - origin.z);
+        //}
+
+        //Vector3 flat = new(target.x - origin.x, 0f, target.z - origin.z);
+
+        // Spawn: changed lines
+        bool homing = def.projectileType == ProjectileTargetType.Homing;
+        Vector3 aim = homing ? target.unit.transform.position : target.point;
+        Vector3 flat = new(aim.x - origin.x, 0f, aim.z - origin.z);
+
         if (flat.sqrMagnitude < 1e-6f) return;
 
         var p = projectilePool.Get();
+        p.target = homing ? target.unit : null;
+
+        if (def.projectileType == ProjectileTargetType.Homing)
+        {
+            p.dir = target.unit.transform.position.normalized;
+
+        }
+        else if (def.projectileType == ProjectileTargetType.Skillshot)
+        {
+            p.dir = flat.normalized;
+        }
+
+        p.lastTargetPoint = aim;
         p.def = def;
-        p.dir = flat.normalized;
+        //p.dir = flat.normalized;
         p.remainingRange = def.projectileRange;       // clamped variant: Min(dist, range)
 
         //p.pos = p.prevPos = origin + p.dir * (p.radius + 0.05f);
@@ -155,27 +234,42 @@ public class ProjectileSystem : MonoBehaviour
         return pool;
     }
 
-    bool TryHit(Projectile p, RaycastHit hit)
+    bool IsValidTarget(Projectile p, Unit target)
     {
-        // checks the collider's own object, then each parent
+        if (!target.IsTargetable) return false;
+        bool same = target.Team == p.team;
+        return p.Friendly ? same : !same;     // owner-on-friendly-shots rule still undecided
+    }
+
+    void ApplyHit(Projectile p, Unit target) { /* TODO: HitInfo -> target.Health.Apply */ }
+    bool TryHit(Projectile p, RaycastHit hit)   // skillshot path now reuses the same rule
+    {
         Unit target = hit.collider.GetComponentInParent<Unit>();
-        if (target == null) return false;          // not a unit: ignore
-
-        bool sameTeam = target.Team == p.team;
-
-        if (p.Friendly)
-        {
-            if (!sameTeam) return false;               // heals/buffs skip enemies
-                                                       // if friendly shots should not affect the caster: if (target == p.owner) return false;
-        }
-        else
-        {
-            if (sameTeam) return false;                // damage skips allies (owner is on the same team)
-        }
-
-        // TODO: apply damage, e.g. target.TakeDamage(...)
+        if (target == null || !IsValidTarget(p, target)) return false;
+        ApplyHit(p, target);
         return true;
     }
+    //bool TryHit(Projectile p, RaycastHit hit)
+    //{
+    //    // checks the collider's own object, then each parent
+    //    Unit target = hit.collider.GetComponentInParent<Unit>();
+    //    if (target == null) return false;          // not a unit: ignore
+
+    //    bool sameTeam = target.Team == p.team;
+
+    //    if (p.Friendly)
+    //    {
+    //        if (!sameTeam) return false;               // heals/buffs skip enemies
+    //        // if friendly shots should not affect the caster: if (target == p.owner) return false;
+    //    }
+    //    else
+    //    {
+    //        if (sameTeam) return false;                // damage skips allies (owner is on the same team)
+    //    }
+
+    //    // TODO: apply damage, e.g. target.TakeDamage(...)
+    //    return true;
+    //}
 
     static void SortByDistance(RaycastHit[] a, int n)
     {

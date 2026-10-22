@@ -8,8 +8,11 @@ public class Unit : MonoBehaviour
     public NavMeshAgent NavAgent { get; private set; }
 
     public float Radius => def.unitRadius;
+    public float AimHeight => def.aimHeight;
     public int Team => def.team;
     public UAState actionState = UAState.Idle;
+
+    public bool IsTargetable = true;
 
     // cooldowns
     public readonly Dictionary<AbilityDefinition, float> readyAt = new();   // runtime state, separate from definitions

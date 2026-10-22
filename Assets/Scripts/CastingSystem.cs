@@ -11,6 +11,11 @@ using UnityEngine.UIElements;
 using UnityEngine.Windows;
 using static UnityEngine.GraphicsBuffer;
 
+public struct CastTarget
+{
+    public Vector3 point;
+    public Unit unit;
+}
 public class CastingSystem : MonoBehaviour
 {
     [SerializeField] private ProjectileSystem projectileSystem;
@@ -38,12 +43,26 @@ public class CastingSystem : MonoBehaviour
         //if (Physics.Raycast(ray, out RaycastHit hit, 200f, groundMask))
         if (Physics.Raycast(ray, out RaycastHit hit))
         {
-            castRoutine = StartCoroutine(CastRoutine(ability, caster, hit.point));
+            CastTarget target = new CastTarget
+            {
+                point = hit.point,
+                unit = hit.collider.GetComponentInParent<Unit>()
+            };
+            Debug.Log($"Unit position: {target.unit.transform.position}");
+            bool homing = ability.associatedProjectile.projectileType == ProjectileTargetType.Homing;
+            if (homing && (target.unit == null || !target.unit.IsTargetable)) return;
+
+            castRoutine = StartCoroutine(CastRoutine(ability, caster, target));
             castReference = (caster, castRoutine);
         }
     }
-    private IEnumerator CastRoutine(AbilityDefinition ability, Unit caster, Vector3 target)
+    private IEnumerator CastRoutine(AbilityDefinition ability, Unit caster, CastTarget target)
     {
+        if (ability.associatedProjectile.projectileType == ProjectileTargetType.Homing && target.unit == null)
+        {
+            ExitCast(caster);
+            yield break;
+        }
         //isCasting = true;
         caster.actionState = UAState.PreCasting;
         caster.NavAgent.isStopped = true;
@@ -54,17 +73,28 @@ public class CastingSystem : MonoBehaviour
 
         yield return new WaitForSeconds(ability.castTime);
 
+        bool homing = ability.associatedProjectile.projectileType == ProjectileTargetType.Homing;
+        if (homing && (target.unit == null || !target.unit.IsTargetable))
+        {
+            ExitCast(caster);      // fizzle: no projectile, no cooldown spent
+            yield break;
+        }
+
         SpawnProjectile(ability, caster, target);
         caster.readyAt[ability] = Time.time + ability.cooldownTime;
 
+        caster.actionState = UAState.CastingRecovery;
         yield return new WaitForSeconds(ability.recoveryTime);
 
+        ExitCast(caster);
+    }
+    private void ExitCast(Unit caster)
+    {
         caster.NavAgent.isStopped = false;
-        //isCasting = false;
         caster.actionState = caster.NavAgent.hasPath == true ? UAState.Moving : UAState.Idle;
     }
 
-    private void SpawnProjectile(AbilityDefinition ability, Unit caster, Vector3 target)
+    private void SpawnProjectile(AbilityDefinition ability, Unit caster, CastTarget target)
     {
         ProjectileDefinition projectileObject = ability.associatedProjectile;
 
