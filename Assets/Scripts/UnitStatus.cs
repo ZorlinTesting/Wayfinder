@@ -1,0 +1,149 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using System.Linq;
+public class UnitStatus : MonoBehaviour
+{
+    [SerializeField] private StatusSystem statusSystem;
+    public Unit unit;
+    public float Exp, Armor, MagicResist;
+    public float MovementSpeed; // ties with Unit.NavAgent movement speed, maybe parameterized value.
+    public int Level;
+    public List<StatusInstance> ActiveStatus;
+    public float MaxHealth { get; private set; }
+    public float Health { get; private set; }
+    public bool IsDead { get; private set; }
+    public EffectFlag Flags { get; private set; }
+
+    public event Action<HitInfo, float> OnDamaged;   // (hit, final damage dealt)
+    public event Action<Unit> OnDied;                // killer, nullable
+    public event Action<EffectFlag, EffectFlag> OnFlagsChanged;   // (added, removed)
+
+    void Awake()
+    {
+        unit = GetComponent<Unit>();                  // cache once
+
+        if (statusSystem == null)
+        {
+            Debug.Log($"[UnitStatus] StatusSystem not attached");
+        }
+        statusSystem.Register(this);
+        MaxHealth = Health = unit.def.baseHealth;
+        Armor = unit.def.baseArmor;
+        MagicResist = unit.def.baseMagicResist;
+
+        OnFlagsChanged += unit.HandleFlags;
+    }
+    void OnDestroy() { OnFlagsChanged -= unit.HandleFlags; }
+    public float ApplyDamage(in HitInfo hit)
+    {
+        if (IsDead || (Flags & EffectFlag.Invulnerable) != 0) return 0f;
+
+        float final = hit.amount * Mitigation(hit.type);
+        Health = Mathf.Clamp(Health - final, 0f, MaxHealth);
+        OnDamaged?.Invoke(hit, final);
+
+        if (Health <= 0f)
+        {
+            IsDead = true;
+            OnDied?.Invoke(hit.source);
+            Debug.Log($"UNIT IS DEAD");
+        }
+        Debug.Log($"UNIT HP: {Health}");
+        return final;                                 // lets lifesteal or "damage dealt" effects read it
+    }
+
+    float Mitigation(DamageType t)
+    {
+        float r = t switch
+        {
+            DamageType.Physical => Armor,
+            DamageType.Magical => MagicResist,
+            _ => 0f
+        };
+        return r >= 0f ? 100f / (100f + r)            // 100 armor = 50% reduction
+                       : 2f - 100f / (100f - r);      // negative resist amplifies, bounded below 2x
+    }
+
+
+    public float MoveSpeedMultiplier { get; private set; } = 1f;
+
+    public void AddStatus(StatusDefinition def, Unit source, float magnitude, float duration, int rank)
+    {
+        if (IsDead) return;
+        float dur = duration > 0f ? duration : def.baseDuration;
+
+        if (def.stacking == StackPolicy.Refresh)
+        {
+            var existing = FindFirst(def);
+            if (existing != null)
+            {
+                existing.elapsed = 0f;                       // reset: remaining = new duration
+                existing.duration = dur;
+                existing.nextTickAt = def.firstTickDelay;
+                existing.source = source;                    // latest applier (open question)
+                existing.rank = rank;
+                existing.magnitude = CombineMagnitude(def, existing.magnitude, magnitude);
+
+                Recompute();
+                return;
+            }
+        }
+        else if (def.maxStacks > 0 && CountOf(def) >= def.maxStacks) return;
+
+        ActiveStatus.Add(new StatusInstance
+        {
+            def = def,
+            source = source,
+            magnitude = magnitude,
+            rank = rank,
+            duration = dur,
+            nextTickAt = def.firstTickDelay
+        });
+        Recompute();
+    }
+    int CountOf(StatusDefinition def)
+    {
+        int n = 0;
+        for (int i = 0; i < ActiveStatus.Count; i++)
+            if (ActiveStatus[i].def == def) n++;
+        return n;
+    }
+    float CombineMagnitude(StatusDefinition def, float current, float incoming)
+    {
+        switch (def.magnitudeMode)
+        {
+            case MagnitudeMode.Sum: return Mathf.Min(current + incoming, def.maxMagnitude);
+            case MagnitudeMode.Replace: return incoming;
+            default: return Mathf.Max(current, incoming);   // Max
+        }
+    }
+    StatusInstance FindFirst(StatusDefinition def)
+    {
+        for (int i = 0; i < ActiveStatus.Count; i++)
+            if (ActiveStatus[i].def == def) return ActiveStatus[i];
+        return null;
+    }
+    public void Recompute()
+    {
+        // Recompute: track the multiplier change
+        float oldMult = MoveSpeedMultiplier;
+
+        EffectFlag f = 0; float slow = 0f;
+        foreach (var s in ActiveStatus)
+        {
+            f |= s.def.flags;
+            if ((s.def.flags & EffectFlag.Slowed) != 0)
+            {
+                slow = Mathf.Max(slow, s.magnitude);
+            } // strongest slow wins
+        }
+        MoveSpeedMultiplier = 1f - Mathf.Clamp01(slow);
+
+        var added = f & ~Flags; var removed = Flags & ~f;
+        Flags = f;
+        Debug.Log($"[UnitStatus] {added}, {removed}, {oldMult}, {MoveSpeedMultiplier}");
+        if (added != 0 || removed != 0 || !Mathf.Approximately(oldMult, MoveSpeedMultiplier))
+            OnFlagsChanged?.Invoke(added, removed);   // subscribers just re-read Flags and multiplier
+        }
+    }

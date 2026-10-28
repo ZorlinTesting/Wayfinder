@@ -9,4 +9,5 @@ public class AreaDefinition : ScriptableObject
     [Range(0f, 1f)] public float overlapSensitivity;
     public bool followCaster;
     public GameObject areaPrefab;
+    public PayloadEntry[] onTick;
 }

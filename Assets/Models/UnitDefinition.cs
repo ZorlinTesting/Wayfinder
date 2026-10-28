@@ -8,4 +8,6 @@ public class UnitDefinition : ScriptableObject
     public float unitRadius = 1.0f;
     public float aimHeight = 0.5f;
     public int team;
+    public float baseHealth, baseArmor, baseMagicResist, baseMoveSpeed;
+
 }

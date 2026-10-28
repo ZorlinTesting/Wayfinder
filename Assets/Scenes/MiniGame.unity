@@ -688,6 +688,7 @@ GameObject:
   - component: {fileID: 462705574}
   - component: {fileID: 462705573}
   - component: {fileID: 462705575}
+  - component: {fileID: 462705576}
   m_Layer: 0
   m_Name: SystemsGO
   m_TagString: Untagged
@@ -755,6 +756,18 @@ MonoBehaviour:
   unitMask:
     serializedVersion: 2
     m_Bits: 1024
+--- !u!114 &462705576
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 462705571}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52632ee21bcf6a441995c36a892752d4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
 --- !u!1 &818158990
 GameObject:
   m_ObjectHideFlags: 0
@@ -1066,6 +1079,7 @@ GameObject:
   - component: {fileID: 998827263}
   - component: {fileID: 998827266}
   - component: {fileID: 998827267}
+  - component: {fileID: 998827268}
   m_Layer: 10
   m_Name: Enemy
   m_TagString: Untagged
@@ -1097,7 +1111,7 @@ NavMeshAgent:
   m_AgentTypeID: 0
   m_Radius: 0.5
   m_Speed: 6
-  m_Acceleration: 2
+  m_Acceleration: 100
   avoidancePriority: 50
   m_AngularSpeed: 100000
   m_StoppingDistance: 0
@@ -1137,6 +1151,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Unit
   def: {fileID: 11400000, guid: 9a6bf61071994914cb95e822e4d4a5d7, type: 2}
+  Status: {fileID: 998827268}
   actionState: 0
   IsTargetable: 1
 --- !u!114 &998827267
@@ -1156,6 +1171,26 @@ MonoBehaviour:
   - {x: -2, y: 0.5, z: -7.5}
   unit: {fileID: 998827266}
   waitAtPoint: 1
+--- !u!114 &998827268
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 998827262}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b441d583a38938c4188d34e5f020ccdf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UnitStatus
+  statusSystem: {fileID: 462705576}
+  unit: {fileID: 0}
+  Exp: 0
+  Armor: 0
+  MagicResist: 0
+  MovementSpeed: 6
+  Level: 0
+  ActiveStatus: []
 --- !u!1 &1148265846
 GameObject:
   m_ObjectHideFlags: 0
@@ -1774,6 +1809,7 @@ GameObject:
   - component: {fileID: 1641414069}
   - component: {fileID: 1641414076}
   - component: {fileID: 1641414077}
+  - component: {fileID: 1641414078}
   m_Layer: 11
   m_Name: Player
   m_TagString: Untagged
@@ -1970,9 +2006,30 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e02ba5e554e9b1244bb8af02349daed0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Unit
-  def: {fileID: 0}
+  def: {fileID: 11400000, guid: c6b9e6ad2b97e50478df4d4c6f8c5755, type: 2}
+  Status: {fileID: 1641414078}
   actionState: 0
   IsTargetable: 1
+--- !u!114 &1641414078
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1641414068}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b441d583a38938c4188d34e5f020ccdf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UnitStatus
+  statusSystem: {fileID: 462705576}
+  unit: {fileID: 0}
+  Exp: 0
+  Armor: 0
+  MagicResist: 0
+  MovementSpeed: 0
+  Level: 1
+  ActiveStatus: []
 --- !u!1 &1666300727
 GameObject:
   m_ObjectHideFlags: 0
@@ -2005,6 +2062,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Unit
   def: {fileID: 11400000, guid: c6b9e6ad2b97e50478df4d4c6f8c5755, type: 2}
+  Status: {fileID: 0}
   actionState: 0
   IsTargetable: 1
 --- !u!114 &1666300729

@@ -15,7 +15,7 @@ MonoBehaviour:
   abilityTargetType: 3
   abilityCastType: 0
   windupTime: 0
-  castTime: 1
+  castTime: 0
   recoveryTime: 0
   cooldownTime: 0
   associatedProjectile: {fileID: 0}

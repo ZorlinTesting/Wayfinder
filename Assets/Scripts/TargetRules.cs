@@ -12,7 +12,9 @@ public static class TargetRules
         return friendly ? sameTeam : !sameTeam;
     }
 
-    public static void ApplyHit(Projectile p, Unit target) { /* TODO: HitInfo -> target.Health.Apply */ }
+    public static void ApplyHit(Projectile p, Unit target)
+    { 
+    }
 
     public static void ApplyHit(Area a, Unit target) { /* TODO: HitInfo -> target.Health.Apply */ }
 

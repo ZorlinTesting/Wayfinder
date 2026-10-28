@@ -24,16 +24,14 @@ public class CastingSystem : MonoBehaviour
     private Coroutine castRoutine;
     private (Unit caster, Coroutine castRoutine) castReference = new ();
     private Camera m_Camera;
+
     void Awake()
     {
         m_Camera = Camera.main;
     }
     public void TryCast(AbilityDefinition ability, Unit caster)
     {
-        if (caster.actionState == UAState.PreCasting ||
-            caster.actionState == UAState.CastingStart ||
-            caster.actionState == UAState.CastingRecovery)
-            return;
+        if (!caster.CanCast) return;
 
         if (caster.readyAt.TryGetValue(ability, out float t) && Time.time < t) return;
 
@@ -76,6 +74,7 @@ public class CastingSystem : MonoBehaviour
 
         if (!HasValidTarget(ability, target))
         {
+            //caster.ExitCast();
             ExitCast(caster);   // fizzle: no projectile, no cooldown spent
             yield break;
         }
@@ -100,8 +99,10 @@ public class CastingSystem : MonoBehaviour
         yield return new WaitForSeconds(ability.recoveryTime);
 
         ExitCast(caster);
+        //caster.ExitCast();
     }
-    private void ExitCast(Unit caster)
+
+    public static void ExitCast(Unit caster)
     {
         caster.NavAgent.isStopped = false;
         caster.actionState = caster.NavAgent.hasPath == true ? UAState.Moving : UAState.Idle;
@@ -109,13 +110,11 @@ public class CastingSystem : MonoBehaviour
 
     private void SpawnProjectile(AbilityDefinition ability, Unit caster, CastTarget target)
     {
-        ProjectileDefinition projectileObject = ability.associatedProjectile;
-        projectileSystem.Spawn(projectileObject, caster, target);
+        projectileSystem.Spawn(ability, caster, target);
     }
     private void SpawnArea(AbilityDefinition ability, Unit caster, CastTarget target)
     {
-        AreaDefinition areaObject = ability.associatedArea;
-        areaSystem.Spawn(areaObject, caster, target);
+        areaSystem.Spawn(ability, caster, target);
     }
 
     // temporary test

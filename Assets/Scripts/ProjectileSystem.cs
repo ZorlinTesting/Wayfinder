@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEditor.EditorTools;
 using UnityEngine;
 using UnityEngine.Pool;
 public class Projectile
@@ -20,7 +21,11 @@ public class Projectile
     // TODO: add speed multiplier to projectile class to allow for acceleration
     // TODO: add radius multiplier to projectile class to allow for resizing
 
-    public void Reset() { def = null; visual = null; owner = null; remainingRange = 0f; target = null; lastTargetPoint = Vector3.zero; }
+    public void Reset()
+    { 
+        def = null; visual = null; owner = null;
+        remainingRange = 0f; target = null; lastTargetPoint = Vector3.zero;
+    }
 
 }
 
@@ -97,8 +102,29 @@ public class ProjectileSystem : MonoBehaviour
             {
                 //Debug.Log($"HIT: {hits[h].collider.gameObject.GetComponent<Unit>()}");
 
-                // filters owner/team, applies damage
-                if (!TryHit(p, hits[h])) continue;
+                //// filters owner/team, applies damage
+                //if (!TryHit(p, hits[h])) continue;
+
+                Unit hitUnit = hits[h].collider.GetComponentInParent<Unit>();
+
+                bool valid = hitUnit != null && hitUnit.IsTargetable;   // destroyed units compare == null
+
+                if (valid && TargetRules.IsValid(hitUnit, p.team, p.Friendly))
+                {
+                    var ctx = new EffectContext
+                    {
+                        owner = p.owner,
+                        targetUnit = hitUnit,
+                        origin = p.pos,                    // where the effect occurred
+                        direction = p.dir,
+                        hitPoint = hitUnit.transform.position,   // no raycast hit here, so use the target's position
+                        chainDepth = 0,
+
+                        // TODO: update level → rank logic
+                        abilityRank = p.owner.Status.Level
+                    };
+                    EffectRunner.ApplyAll(p.def.onHit, ctx);
+                }
                 if (!p.Pierce)
                 {
                     // kill projectile on collide
@@ -144,7 +170,24 @@ public class ProjectileSystem : MonoBehaviour
 
         if (arrived)
         {
-            if (valid && TargetRules.IsValid(p.target, p.team, p.Friendly)) TargetRules.ApplyHit(p, p.target);  // revalidate team at impact
+            //if (valid && TargetRules.IsValid(p.target, p.team, p.Friendly)) TargetRules.ApplyHit(p, p.target);  // revalidate team at impact
+            if (valid && TargetRules.IsValid(p.target, p.team, p.Friendly))
+            {
+                var ctx = new EffectContext
+                {
+                    owner = p.owner,
+                    targetUnit = p.target,
+                    origin = p.pos,                    // where the effect occurred
+                    direction = p.dir,
+                    hitPoint = p.target.transform.position,   // no raycast hit here, so use the target's position
+                    chainDepth = 0,
+
+                    // TODO: update level → rank logic
+                    abilityRank = p.owner.Status.Level
+                };
+                EffectRunner.ApplyAll(p.def.onHit, ctx);
+            }
+
             return true;                                                      // hit or fizzle, either way done
         }
         return p.remainingRange <= 0f;                                        // range acts as lifetime cap
@@ -156,8 +199,9 @@ public class ProjectileSystem : MonoBehaviour
             p.visual.transform.SetPositionAndRotation(
                 Vector3.Lerp(p.prevPos, p.pos, a), Quaternion.LookRotation(p.dir));
     }
-    public void Spawn(ProjectileDefinition def, Unit owner, CastTarget target)
+    public void Spawn(AbilityDefinition ability, Unit owner, CastTarget target)
     {
+        ProjectileDefinition def = ability.associatedProjectile;
         bool homing = def.projectileType == ProjectileTargetType.Homing;
         if (homing && (target.unit == null || !target.unit.IsTargetable)) return;   // defensive guard
 
@@ -192,6 +236,7 @@ public class ProjectileSystem : MonoBehaviour
         p.team = owner.Team; p.owner = owner;
         p.visual = GetVisualPool(def.projectilePrefab).Get();
         p.visual.transform.SetPositionAndRotation(p.pos, Quaternion.LookRotation(p.dir));
+
         active.Add(p);
     }
     void Despawn(int index)

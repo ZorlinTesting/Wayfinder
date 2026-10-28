@@ -7,6 +7,7 @@ public class NpcMover : MonoBehaviour
 {
     [SerializeField] private List<Vector3> coordinates;
     [SerializeField] private Unit unit;
+    private NavMeshAgent agent => unit.NavAgent;
     [SerializeField] private float waitAtPoint = 0f;   // optional pause per waypoint
 
     private int index;
@@ -22,8 +23,7 @@ public class NpcMover : MonoBehaviour
     {
         // don't override a cast in progress
         if (unit.actionState != UAState.Moving && unit.actionState != UAState.Idle) return;
-
-        var agent = unit.NavAgent;
+        if (!unit.CanMove) return;
 
         bool arrived = !agent.pathPending
                        && agent.remainingDistance <= agent.stoppingDistance

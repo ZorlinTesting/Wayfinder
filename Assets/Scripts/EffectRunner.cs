@@ -1,0 +1,62 @@
+using System;
+using UnityEditor.PackageManager;
+using UnityEngine;
+public enum PayloadKind { Damage, Heal, Status }
+
+[Serializable]
+public struct PayloadEntry
+{
+    public PayloadKind kind;
+    public float[] valuePerRank;      // Damage/Heal: amount. Status: magnitude (slow fraction, etc.)
+    public float[] durationPerRank;   // Status only. Empty = use StatusDefinition.baseDuration
+    public DamageType damageType;     // Damage only
+    public StatusDefinition status;   // Status only
+
+    public readonly float Value(int rank) => Pick(valuePerRank, rank);
+    public readonly float Duration(int rank) => Pick(durationPerRank, rank);
+
+    static float Pick(float[] a, int rank)
+        => (a == null || a.Length == 0) ? 0f : a[Mathf.Clamp(rank, 0, a.Length - 1)];
+}
+
+public enum DamageType { Physical, Magical, True }
+public struct HitInfo
+{
+    public Unit source;        // credit, kill attribution, lifesteal later
+    public float amount;       // raw, pre-mitigation
+    public DamageType type;
+}
+
+public static class EffectRunner
+{
+    const int MaxChainDepth = 4;
+    public static void ApplyAll(PayloadEntry[] entries, in EffectContext ctx)
+    {
+        if (entries == null || ctx.chainDepth > MaxChainDepth) return;
+
+        for (int i = 0; i < entries.Length; i++)
+        {
+            if (ctx.targetUnit == null || ctx.targetUnit.Status.IsDead) break;
+            ref readonly var e = ref entries[i];
+            UnitStatus target = ctx.targetUnit.Status;
+
+            switch (e.kind)
+            {
+                case PayloadKind.Damage:
+                    target.ApplyDamage(new HitInfo
+                    { source = ctx.owner, amount = e.Value(ctx.abilityRank), type = e.damageType });
+                    break;
+                //case PayloadKind.Heal:
+                //    target.ApplyHeal(e.Value(ctx.abilityRank));
+                //    break;
+                case PayloadKind.Status:
+                    target.AddStatus(e.status, ctx.owner,
+                        magnitude: e.Value(ctx.abilityRank),
+                        duration: e.Duration(ctx.abilityRank),
+                        rank: ctx.abilityRank);
+                    break;
+            }
+
+        }
+    }
+}

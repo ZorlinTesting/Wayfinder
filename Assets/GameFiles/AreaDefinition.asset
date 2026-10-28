@@ -13,13 +13,19 @@ MonoBehaviour:
   m_Name: AreaDefinition
   m_EditorClassIdentifier: Assembly-CSharp::AreaDefinition
   targetUnit: 1
-  areaRadius: 3.5
-  areaDuration: 4
+  areaRadius: 4
+  areaDuration: 1.5
   areaAngle: 360
-  distanceFromCaster: 8
+  distanceFromCaster: 0
   areaMovementSpeed: 0
-  areaTick: 1
-  firstTickDelay: 0.5
+  areaTick: 2
+  firstTickDelay: 0
   overlapSensitivity: 0.25
-  followCaster: 1
+  followCaster: 0
   areaPrefab: {fileID: 5504513909390259045, guid: 9492a5237d0164748804d7175067bb56, type: 3}
+  onTick:
+  - kind: 2
+    valuePerRank: []
+    durationPerRank: []
+    damageType: 0
+    status: {fileID: 11400000, guid: da68b0603e78bd14fa36205bb72f5f5e, type: 2}

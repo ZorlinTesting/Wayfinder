@@ -35,5 +35,7 @@ public class AbilityDefinition : ScriptableObject
     public float windupTime, castTime, recoveryTime, cooldownTime;
     public ProjectileDefinition associatedProjectile;
     public AreaDefinition associatedArea;
+    public StatusDefinition associatedStatus;
+    public float damageValue;
 }
 

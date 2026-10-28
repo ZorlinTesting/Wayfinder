@@ -25,7 +25,11 @@ public class Area
 
     public readonly Dictionary<Unit, float> nextHitAt = new();   // replaces alreadyHit
     public float Sensitivity => def.overlapSensitivity;
-    public void Reset() { def = null; visual = null; owner = null; elapsed = 0f; nextHitAt.Clear(); }
+
+    public void Reset()
+    {
+        def = null; visual = null; owner = null; elapsed = 0f; nextHitAt.Clear();
+    }
 }
 public class AreaSystem : MonoBehaviour
 {
@@ -91,8 +95,9 @@ public class AreaSystem : MonoBehaviour
 
         }
     }
-    public void Spawn(AreaDefinition def, Unit owner, CastTarget target)
+    public void Spawn(AbilityDefinition ability, Unit owner, CastTarget target)
     {
+        AreaDefinition def = ability.associatedArea;
         bool unitTargeted = target.unit != null;
         Vector3 aim = unitTargeted ? target.unit.transform.position : target.point;
         Vector3 origin = owner.transform.position;
@@ -116,7 +121,7 @@ public class AreaSystem : MonoBehaviour
         a.visual.GetComponent<MeshFilter>().sharedMesh = GetSectorMesh(a.Angle);
         a.visual.transform.SetPositionAndRotation(a.center + Vector3.up * 0.02f, Quaternion.LookRotation(a.dir));
         a.visual.transform.localScale = new Vector3 (a.Radius, 0.01f, a.Radius );
-        
+
         active.Add(a);
     }
     void Despawn(int index)
@@ -189,6 +194,25 @@ public class AreaSystem : MonoBehaviour
             if (!Overlaps(a, u) || !TargetRules.IsValid(u, a.team, a.Friendly)) continue;
             a.nextHitAt[u] = life + a.TickTime;
             TargetRules.ApplyHit(a, u);
+
+            bool valid = u != null && u.IsTargetable;   // destroyed units compare == null
+
+            if (valid && TargetRules.IsValid(u, a.team, a.Friendly))
+            {
+                var ctx = new EffectContext
+                {
+                    owner = a.owner,
+                    targetUnit = u,
+                    origin = u.transform.position,                    // where the effect occurred
+                    direction = a.dir,
+                    hitPoint = u.transform.position,   // no raycast hit here, so use the target's position
+                    chainDepth = 0,
+
+                    // TODO: update level → rank logic
+                    abilityRank = a.owner.Status.Level
+                };
+                EffectRunner.ApplyAll(a.def.onTick, ctx);
+            }
             Debug.Log($"[{life}] Unit hit: {u.name}");
         }
     }

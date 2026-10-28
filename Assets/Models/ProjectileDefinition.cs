@@ -8,5 +8,5 @@ public class ProjectileDefinition : ScriptableObject
     public ProjectileTargetType projectileType;
     public float projectileSpeed, projectileRange, projectileWidth, projectileLength;
     public GameObject projectilePrefab;
-
+    public PayloadEntry[] onHit;
 }

@@ -13,4 +13,8 @@ MonoBehaviour:
   m_Name: PlayerUnit
   m_EditorClassIdentifier: Assembly-CSharp::UnitDefinition
   unitRadius: 0.5
+  aimHeight: 0.5
   team: 0
+  baseHealth: 10
+  baseArmor: 1
+  baseMagicResist: 1

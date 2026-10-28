@@ -15,8 +15,17 @@ MonoBehaviour:
   targetUnit: 1
   collisionType: 0
   projectileType: 1
-  projectileSpeed: 5
+  projectileSpeed: 10
   projectileRange: 10
   projectileWidth: 0.3
   projectileLength: 0.45
   projectilePrefab: {fileID: 6460392468438562567, guid: 2355b6c2378de2e41b8b30b70759e698, type: 3}
+  onHit:
+  - kind: 2
+    valuePerRank:
+    - 0.4
+    - 0.6
+    - 0.8
+    durationPerRank: []
+    damageType: 0
+    status: {fileID: 11400000, guid: 23c80c7f4ccd92548bc89694d7237432, type: 2}
