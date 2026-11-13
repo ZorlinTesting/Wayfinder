@@ -30,6 +30,7 @@ public enum ProjectileCollisionType
 [CreateAssetMenu(fileName ="AbilityDefinition", menuName = "Game/Ability", order =1)]
 public class AbilityDefinition : ScriptableObject
 {
+    public int abilityCode;
     public AbilityTargetType abilityTargetType = AbilityTargetType.Linear;
     public AbilityCastType abilityCastType = AbilityCastType.Tap;
     public float windupTime, castTime, recoveryTime, cooldownTime;

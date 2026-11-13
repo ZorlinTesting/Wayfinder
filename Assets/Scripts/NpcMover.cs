@@ -22,7 +22,7 @@ public class NpcMover : MonoBehaviour
     void Update()
     {
         // don't override a cast in progress
-        if (unit.actionState != UAState.Moving && unit.actionState != UAState.Idle) return;
+        if (unit.ActionState != UAState.Moving && unit.ActionState != UAState.Idle) return;
         if (!unit.CanMove) return;
 
         bool arrived = !agent.pathPending
@@ -38,7 +38,7 @@ public class NpcMover : MonoBehaviour
     void GoToCurrent()
     {
         if (unit.NavAgent.SetDestination(coordinates[index]))
-            unit.actionState = UAState.Moving;
+            unit.ActionState = UAState.Moving;
         waitUntil = Time.time + waitAtPoint;
     }
 

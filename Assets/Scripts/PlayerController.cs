@@ -21,7 +21,7 @@ public class AbilityBinding
 public enum CastMode { ShowIndicator, QuickCast }
 
 // Unit Action State
-public enum UAState { Idle, Moving, PreCasting, CastingStart, CastingRecovery }
+public enum UAState { Idle, Moving, PreCasting, CastingStart, CastingRecovery, Dead }
 
 public class PlayerController : MonoBehaviour
 {
@@ -101,7 +101,7 @@ public class PlayerController : MonoBehaviour
     {
         if (isTargeting) return;
         // TODO: targeting display should only be available if the spell is castable (not on cooldown)
-        if (playerUnit.actionState == UAState.PreCasting) return;
+        if (playerUnit.ActionState == UAState.PreCasting) return;
 
         activeIndicator = linearTargetPool.Get().GetComponent<LinearTargeting>();
         ProjectileDefinition p = ability.associatedProjectile;
@@ -156,11 +156,11 @@ public class PlayerController : MonoBehaviour
             StartCoroutine(ShowMarker(marker, hit));
             playerUnit.NavAgent.SetDestination(hit.point);
 
-            if (playerUnit.actionState == UAState.PreCasting)
+            if (playerUnit.ActionState == UAState.PreCasting)
             {
                 castingSystem.CancelCast();
             }
-            playerUnit.actionState = UAState.Moving;
+            playerUnit.ActionState = UAState.Moving;
         }
     }
 
@@ -174,7 +174,7 @@ public class PlayerController : MonoBehaviour
     }
     private void OnStopCommand(InputAction.CallbackContext context)
     {
-        switch (playerUnit.actionState)
+        switch (playerUnit.ActionState)
         {
             case UAState.Moving:
                 if (playerUnit.NavAgent.hasPath) { playerUnit.NavAgent.ResetPath(); }

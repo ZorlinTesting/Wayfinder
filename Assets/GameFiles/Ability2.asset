@@ -12,10 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 45664b45fbb70fb43a8651454d53c0c8, type: 3}
   m_Name: Ability2
   m_EditorClassIdentifier: Assembly-CSharp::AbilityDefinition
+  abilityCode: 2
   abilityTargetType: 1
   abilityCastType: 0
-  windupTime: 0.5
-  castTime: 0.1
+  windupTime: 0.2
+  castTime: 0.2
   recoveryTime: 0.1
   cooldownTime: 0.7
   associatedProjectile: {fileID: 11400000, guid: 33a6feb3f45ca9e449617a02f01eaf97, type: 2}

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 45664b45fbb70fb43a8651454d53c0c8, type: 3}
   m_Name: Ability3
   m_EditorClassIdentifier: Assembly-CSharp::AbilityDefinition
+  abilityCode: 3
   abilityTargetType: 2
   abilityCastType: 0
   windupTime: 0
@@ -20,3 +21,5 @@ MonoBehaviour:
   cooldownTime: 0
   associatedProjectile: {fileID: 0}
   associatedArea: {fileID: 11400000, guid: 2529a86c7a20133419c4ee1b79dd7b13, type: 2}
+  associatedStatus: {fileID: 0}
+  damageValue: 0

@@ -100,10 +100,6 @@ public class ProjectileSystem : MonoBehaviour
             // for all hit objects
             for (int h = 0; h < n; h++)
             {
-                //Debug.Log($"HIT: {hits[h].collider.gameObject.GetComponent<Unit>()}");
-
-                //// filters owner/team, applies damage
-                //if (!TryHit(p, hits[h])) continue;
 
                 Unit hitUnit = hits[h].collider.GetComponentInParent<Unit>();
 

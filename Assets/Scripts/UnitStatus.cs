@@ -25,7 +25,7 @@ public class UnitStatus : MonoBehaviour
 
         if (statusSystem == null)
         {
-            Debug.Log($"[UnitStatus] StatusSystem not attached");
+            Debug.Log($"[UnitStatus] StatusSystem not attached for {unit.name}");
         }
         statusSystem.Register(this);
         MaxHealth = Health = unit.def.baseHealth;
@@ -33,8 +33,13 @@ public class UnitStatus : MonoBehaviour
         MagicResist = unit.def.baseMagicResist;
 
         OnFlagsChanged += unit.HandleFlags;
+        OnDied += unit.UnitDies;
     }
-    void OnDestroy() { OnFlagsChanged -= unit.HandleFlags; }
+    void OnDestroy()
+    {
+        OnFlagsChanged -= unit.HandleFlags;
+        OnDied -= unit.UnitDies;
+    }
     public float ApplyDamage(in HitInfo hit)
     {
         if (IsDead || (Flags & EffectFlag.Invulnerable) != 0) return 0f;
@@ -48,11 +53,15 @@ public class UnitStatus : MonoBehaviour
             IsDead = true;
             OnDied?.Invoke(hit.source);
             Debug.Log($"UNIT IS DEAD");
+
+            // TODO: handle edge case
+            // if unit gets healed in the same frame as lethal damage
         }
         Debug.Log($"UNIT HP: {Health}");
         return final;                                 // lets lifesteal or "damage dealt" effects read it
     }
 
+    // temporary: user-suggested, not yet inspected
     float Mitigation(DamageType t)
     {
         float r = t switch
@@ -138,6 +147,8 @@ public class UnitStatus : MonoBehaviour
                 slow = Mathf.Max(slow, s.magnitude);
             } // strongest slow wins
         }
+
+        // TODO: implement movespeed change formula instead of direct %increase/decrease
         MoveSpeedMultiplier = 1f - Mathf.Clamp01(slow);
 
         var added = f & ~Flags; var removed = Flags & ~f;

@@ -4,18 +4,31 @@ using Unity.VisualScripting;
 using UnityEditor.PackageManager;
 using UnityEngine;
 using UnityEngine.AI;
+using static UnityEngine.CullingGroup;
 
 public class Unit : MonoBehaviour
 {
     public UnitDefinition def;
     public UnitStatus Status;
     public NavMeshAgent NavAgent { get; private set; }
-
+    public UnitAnimationDriver AnimDriver {  get; private set; }
     public float Radius => def.unitRadius;
     public float AimHeight => def.aimHeight;
     public int Team => def.team;
-    public UAState actionState = UAState.Idle;
-
+    //public UAState ActionState = UAState.Idle;
+    private UAState _actionState;
+    public UAState ActionState
+    {
+        get => _actionState;
+        set
+        {
+            if (_actionState == value) return; // Prevent redundant triggers
+            _actionState = value;
+            OnStateChanged?.Invoke(_actionState);
+        }
+    }
+    public event Action<UAState> OnStateChanged;
+    public int abilityCode;
     public bool IsTargetable = true;
 
     // cooldowns
@@ -26,25 +39,26 @@ public class Unit : MonoBehaviour
     void Awake()
     {
         NavAgent = GetComponent<NavMeshAgent>();
+        AnimDriver = GetComponent<UnitAnimationDriver>(); 
     }
     void Update()
     {
-        if (actionState != UAState.Moving) return;
+        if (ActionState != UAState.Moving) return;
 
         if (!NavAgent.pathPending &&
             NavAgent.remainingDistance <= NavAgent.stoppingDistance &&
             (!NavAgent.hasPath || NavAgent.velocity.sqrMagnitude < 0.01f))
         {
-            actionState = UAState.Idle;
+            ActionState = UAState.Idle;
         }
     }
 
 
     #region: Unit states
     public event Action Interrupted;                       // hard CC landed mid-cast
-    bool IsCasting => actionState == UAState.PreCasting
-               || actionState == UAState.CastingStart
-               || actionState == UAState.CastingRecovery;
+    bool IsCasting => ActionState == UAState.PreCasting
+               || ActionState == UAState.CastingStart
+               || ActionState == UAState.CastingRecovery;
 
     public bool CanMove => !IsCasting
                         && (Status.Flags & (EffectFlag.Rooted | EffectFlag.Stunned)) == 0;
@@ -54,6 +68,8 @@ public class Unit : MonoBehaviour
 
     public void HandleFlags(EffectFlag added, EffectFlag removed)
     {
+        //if (!IsAlive) { return; }
+        if (ActionState == UAState.Dead) { return; }
         // edge-triggered: only things that are events, not states
         if ((added & (EffectFlag.Stunned)) != 0)
             Interrupt();
@@ -69,9 +85,17 @@ public class Unit : MonoBehaviour
     public void Interrupt()
     {
         NavAgent.velocity = Vector3.zero;
-        actionState = NavAgent.hasPath == true ? UAState.Moving : UAState.Idle;
+        ActionState = NavAgent.hasPath == true ? UAState.Moving : UAState.Idle;
     }
 
+    //public bool IsAlive = true;
+
+    public void UnitDies(Unit killer)
+    {
+        gameObject.SetActive(false);
+        //IsAlive = false;
+        ActionState = UAState.Dead;
+    }
     #endregion
 }
 

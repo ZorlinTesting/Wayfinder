@@ -67,6 +67,7 @@
     <Compile Include="Assets\Scripts\PickupSpawner.cs" />
     <Compile Include="Assets\Models\AbilityDefinition.cs" />
     <Compile Include="Assets\Scripts\EffectRunner.cs" />
+    <Compile Include="Assets\Scripts\UnitAnimationDriver.cs" />
     <Compile Include="Assets\Models\UnitDefinition.cs" />
     <Compile Include="Assets\Scripts\ProjectileSystem.cs" />
     <Compile Include="Assets\Scripts\CastingSystem.cs" />
@@ -78,6 +79,7 @@
     <Compile Include="Assets\Models\ProjectileDefinition.cs" />
     <Compile Include="Assets\Models\AreaDefinition.cs" />
     <Compile Include="Assets\Matthew Guz\Select Character\Scripts\ActivateWithClick.cs" />
+    <Compile Include="Assets\Models\UnitAnimationSet.cs" />
     <Compile Include="Assets\Scripts\PickupRotate.cs" />
     <Compile Include="Assets\Scripts\CameraController.cs" />
   </ItemGroup>

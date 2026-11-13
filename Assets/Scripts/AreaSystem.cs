@@ -10,7 +10,6 @@ public class Area
     public Vector3 center, prevCenter;
     public Vector3 dir;
     public int team; public Unit owner;     // per-cast
-    //public float remainingDuration;
     public float Radius => def.areaRadius;
     public float Duration => def.areaDuration;
     public float Angle => def.areaAngle;
@@ -184,17 +183,16 @@ public class AreaSystem : MonoBehaviour
         for (int i = 0; i < n; i++)
         {
             Unit u = buf[i].GetComponentInParent<Unit>();
-            //if (a.nextHitAt.TryGetValue(u, out float t) && (a.TickTime <= 0f || Time.time < t)) continue;
             if (u == null) continue;
 
             if (a.nextHitAt.TryGetValue(u, out float due))
             {
                 if (a.TickTime <= 0f || life < due) continue;
             }
+
+
             if (!Overlaps(a, u) || !TargetRules.IsValid(u, a.team, a.Friendly)) continue;
             a.nextHitAt[u] = life + a.TickTime;
-            TargetRules.ApplyHit(a, u);
-
             bool valid = u != null && u.IsTargetable;   // destroyed units compare == null
 
             if (valid && TargetRules.IsValid(u, a.team, a.Friendly))

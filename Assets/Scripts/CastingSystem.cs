@@ -57,18 +57,13 @@ public class CastingSystem : MonoBehaviour
     }
     private IEnumerator CastRoutine(AbilityDefinition ability, Unit caster, CastTarget target)
     {
-        //if (ability.associatedProjectile.projectileType == ProjectileTargetType.Homing && target.unit == null)
-        //{
-        //    ExitCast(caster);
-        //    yield break;
-        //}
-        //isCasting = true;
-        caster.actionState = UAState.PreCasting;
+        caster.abilityCode = ability.abilityCode;
+        caster.ActionState = UAState.PreCasting;
         caster.NavAgent.isStopped = true;
 
         yield return new WaitForSeconds(ability.windupTime);
 
-        caster.actionState = UAState.CastingStart;
+        caster.ActionState = UAState.CastingStart;
 
         yield return new WaitForSeconds(ability.castTime);
 
@@ -95,7 +90,7 @@ public class CastingSystem : MonoBehaviour
         }
         caster.readyAt[ability] = Time.time + ability.cooldownTime;
 
-        caster.actionState = UAState.CastingRecovery;
+        caster.ActionState = UAState.CastingRecovery;
         yield return new WaitForSeconds(ability.recoveryTime);
 
         ExitCast(caster);
@@ -105,7 +100,7 @@ public class CastingSystem : MonoBehaviour
     public static void ExitCast(Unit caster)
     {
         caster.NavAgent.isStopped = false;
-        caster.actionState = caster.NavAgent.hasPath == true ? UAState.Moving : UAState.Idle;
+        caster.ActionState = caster.NavAgent.hasPath == true ? UAState.Moving : UAState.Idle;
     }
 
     private void SpawnProjectile(AbilityDefinition ability, Unit caster, CastTarget target)
@@ -128,7 +123,7 @@ public class CastingSystem : MonoBehaviour
     {
         if (castRoutine != null) { StopCoroutine(castRoutine); }
         castRoutine = null;
-        castReference.caster.actionState = UAState.Idle;
+        castReference.caster.ActionState = UAState.Idle;
         castReference.caster.NavAgent.isStopped = false;
     }
 

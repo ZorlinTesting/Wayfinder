@@ -29,3 +29,9 @@ MonoBehaviour:
     - 2
     damageType: 0
     status: {fileID: 11400000, guid: a101574384975fe4badee4e1998a29e2, type: 2}
+  - kind: 0
+    valuePerRank:
+    - 1
+    durationPerRank: []
+    damageType: 0
+    status: {fileID: 0}
