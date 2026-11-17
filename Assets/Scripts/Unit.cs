@@ -6,12 +6,36 @@ using UnityEngine;
 using UnityEngine.AI;
 using static UnityEngine.CullingGroup;
 
+[Serializable]
+public class Loadout
+{
+    public const int SlotCount = 4;                       // Q, W, E, R
+    [SerializeField] AbilityDefinition[] slots = new AbilityDefinition[SlotCount];
+    public event Action<int, AbilityDefinition> OnSlotChanged;
+    public AbilityDefinition Get(int i) => slots[i];
+    public void Set(int i, AbilityDefinition a)
+    {
+        slots[i] = a;
+        OnSlotChanged?.Invoke(i, a);
+    }
+
+    public int IndexOf(AbilityDefinition a)
+    {
+        int index = Array.IndexOf(slots, a);
+        return index;
+    }
+}
+
 public class Unit : MonoBehaviour
 {
     public UnitDefinition def;
     public UnitStatus Status;
     public NavMeshAgent NavAgent { get; private set; }
-    public UnitAnimationDriver AnimDriver {  get; private set; }
+    public UnitAnimationDriver Animation {  get; private set; }
+    [Tooltip("Runtime mirror of equipped abilities. Written only by Loadout.Set (bootstrapper at Start). " +
+         "Inspector edits do NOT reach the animator.")]
+    [SerializeField] Loadout loadout = new();
+    public Loadout Loadout => loadout;
     public float Radius => def.unitRadius;
     public float AimHeight => def.aimHeight;
     public int Team => def.team;
@@ -28,7 +52,6 @@ public class Unit : MonoBehaviour
         }
     }
     public event Action<UAState> OnStateChanged;
-    public int abilityCode;
     public bool IsTargetable = true;
 
     // cooldowns
@@ -39,7 +62,7 @@ public class Unit : MonoBehaviour
     void Awake()
     {
         NavAgent = GetComponent<NavMeshAgent>();
-        AnimDriver = GetComponent<UnitAnimationDriver>(); 
+        Animation = GetComponent<UnitAnimationDriver>(); 
     }
     void Update()
     {

@@ -57,9 +57,14 @@ public class CastingSystem : MonoBehaviour
     }
     private IEnumerator CastRoutine(AbilityDefinition ability, Unit caster, CastTarget target)
     {
-        caster.abilityCode = ability.abilityCode;
+        if (ability == null) yield break;
+
         caster.ActionState = UAState.PreCasting;
         caster.NavAgent.isStopped = true;
+
+        // Gameplay owns timing; animation is scaled to fit it.
+        float totalDuration = ability.windupTime + ability.castTime; // adjust to your definition
+        caster.Animation.PlayCast(ability, totalDuration);
 
         yield return new WaitForSeconds(ability.windupTime);
 

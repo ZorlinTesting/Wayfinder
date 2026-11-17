@@ -16,6 +16,6 @@ MonoBehaviour:
   aimHeight: 0.5
   team: 1
   baseHealth: 10
-  baseArmor: 1
+  baseArmor: 0
   baseMagicResist: 1
   baseMoveSpeed: 6

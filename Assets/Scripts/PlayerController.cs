@@ -25,10 +25,13 @@ public enum UAState { Idle, Moving, PreCasting, CastingStart, CastingRecovery, D
 
 public class PlayerController : MonoBehaviour
 {
+    [SerializeField] private UnitDefinition unitDef;
+    private Unit playerUnit;
+
     [SerializeField] private ProjectileSystem projectileSystem;
     [SerializeField] private CastingSystem castingSystem;
 
-    [SerializeField] private List<AbilityBinding> unitAbillities;
+    //[SerializeField] private List<AbilityBinding> unitAbillities;
 
     private readonly List<(InputAction action, Action<InputAction.CallbackContext> handler)> bindings = new();
     private readonly Dictionary<AbilityDefinition, float> readyAt = new();   // runtime state, separate from definitions
@@ -45,8 +48,6 @@ public class PlayerController : MonoBehaviour
     private InputAction stopAction;
     private InputAction commitAction;
 
-    [SerializeField] private UnitDefinition unitDef;
-    private Unit playerUnit;
 
     void Awake()
     {
@@ -59,25 +60,43 @@ public class PlayerController : MonoBehaviour
         playerUnit = gameObject.GetComponent<Unit>();
         playerUnit.def = unitDef;
     }
+
+    [SerializeField] CastMode[] slotModes;   // runtime state, one per slot
+
     void OnEnable()
     {
         moveAction.performed += OnMoveCommand;
         stopAction.performed += OnStopCommand;
         commitAction.performed += OnCommitCommand;
 
+        var bootstrapper = GetComponent<PlayerLoadoutBootstrapper>();
+        var slotBindings = bootstrapper.entries;
 
-        foreach (AbilityBinding item in unitAbillities)
+        if (slotModes == null || slotModes.Length != slotBindings.Length)
         {
-            InputAction newAction = item.input.action;
-            AbilityDefinition ability = item.ability;
-
-            Action<InputAction.CallbackContext> handler = item.castMode == CastMode.ShowIndicator
-                ? _ => ShowIndicator(ability)
-                : _ => castingSystem.TryCast(ability, playerUnit);
-
-            newAction.performed += handler;
-            bindings.Add((newAction, handler));
+            slotModes = new CastMode[slotBindings.Length];
+            for (int i = 0; i < slotModes.Length; i++)
+                slotModes[i] = slotBindings[i].defaultCastMode;
         }
+        for (int i = 0; i < slotBindings.Length; i++)
+        {
+            int slot = i;                                   // capture the index, not the ability
+            CastMode mode = slotBindings[i].defaultCastMode;
+            InputAction action = slotBindings[i].input.action;
+
+            Action<InputAction.CallbackContext> handler = _ =>
+            {
+                AbilityDefinition ability = playerUnit.Loadout.Get(slot);   // resolved at press time
+                if (ability == null) return;
+
+                if (slotModes[slot] == CastMode.ShowIndicator) ShowIndicator(ability);
+                else castingSystem.TryCast(ability, playerUnit);
+            };
+
+            action.performed += handler;
+            bindings.Add((action, handler));
+        }
+
     }
     void OnDisable()
     {
@@ -213,22 +232,22 @@ public class PlayerController : MonoBehaviour
     //private Rigidbody rb;
     private int scoreCount = 0;
     public TextMeshProUGUI scoreCountText;
-    void Start()
-    {
-        //rb = GetComponent<Rigidbody>();
-        SetCountText();
-    }
-    void SetCountText()
-    {
-        scoreCountText.text = "Score: " + scoreCount.ToString();
-    }
+    //void Start()
+    //{
+    //    //rb = GetComponent<Rigidbody>();
+    //    SetCountText();
+    //}
+    //void SetCountText()
+    //{
+    //    scoreCountText.text = "Score: " + scoreCount.ToString();
+    //}
     private void OnTriggerEnter(Collider other)
     {
         if (other.gameObject.CompareTag("PickUp"))
         {
             other.gameObject.SetActive(false);
             scoreCount = scoreCount + 1;
-            SetCountText();
+            //SetCountText();
         }
 
     }

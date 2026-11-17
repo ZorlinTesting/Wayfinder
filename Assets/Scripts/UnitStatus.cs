@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
+using System.ComponentModel;
 using System.Linq;
+using System.Runtime.CompilerServices;
+using UnityEngine;
 public class UnitStatus : MonoBehaviour
 {
     [SerializeField] private StatusSystem statusSystem;
@@ -11,13 +13,29 @@ public class UnitStatus : MonoBehaviour
     public int Level;
     public List<StatusInstance> ActiveStatus;
     public float MaxHealth { get; private set; }
-    public float Health { get; private set; }
+    //public float Health { get; private set; }
+    private float _health;
+    public float Health
+    {
+        get => _health;
+        set
+        {
+            if (_health != value)
+            {
+                _health = value;
+                OnHealthChanged?.Invoke(value, MaxHealth);
+            }
+        }
+    }
     public bool IsDead { get; private set; }
     public EffectFlag Flags { get; private set; }
 
     public event Action<HitInfo, float> OnDamaged;   // (hit, final damage dealt)
     public event Action<Unit> OnDied;                // killer, nullable
     public event Action<EffectFlag, EffectFlag> OnFlagsChanged;   // (added, removed)
+
+    public event Action<float, float> OnHealthChanged;
+
 
     void Awake()
     {
@@ -28,7 +46,8 @@ public class UnitStatus : MonoBehaviour
             Debug.Log($"[UnitStatus] StatusSystem not attached for {unit.name}");
         }
         statusSystem.Register(this);
-        MaxHealth = Health = unit.def.baseHealth;
+        MaxHealth = unit.def.baseHealth;
+        _health = MaxHealth;
         Armor = unit.def.baseArmor;
         MagicResist = unit.def.baseMagicResist;
 

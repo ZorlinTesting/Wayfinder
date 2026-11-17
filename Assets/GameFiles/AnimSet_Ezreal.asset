@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b1d47e2762e8754cb24925eac779831, type: 3}
+  m_Name: AnimSet_Ezreal
+  m_EditorClassIdentifier: Assembly-CSharp::UnitAnimationSet
+  entries:
+  - ability: {fileID: 11400000, guid: 1d90b57c1b25fea4489cb062e2a98f71, type: 2}
+    cast: {fileID: -7301291926317227475, guid: eaee76723c1b69c47882273c5b190bee, type: 3}
+    recover: {fileID: 8418777733944634890, guid: eaee76723c1b69c47882273c5b190bee, type: 3}
+  - ability: {fileID: 11400000, guid: b1a6d16b351cb654bb01577c435d5c8b, type: 2}
+    cast: {fileID: 5005889353630298905, guid: eaee76723c1b69c47882273c5b190bee, type: 3}
+    recover: {fileID: -1855334895945263044, guid: eaee76723c1b69c47882273c5b190bee, type: 3}
+  - ability: {fileID: 11400000, guid: 6cc44c1a85aa9c345827caa78dc11f55, type: 2}
+    cast: {fileID: -7301291926317227475, guid: eaee76723c1b69c47882273c5b190bee, type: 3}
+    recover: {fileID: 8418777733944634890, guid: eaee76723c1b69c47882273c5b190bee, type: 3}
+  fallback:
+    ability: {fileID: 0}
+    cast: {fileID: 0}
+    recover: {fileID: 0}
