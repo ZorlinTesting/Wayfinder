@@ -69,11 +69,13 @@
     <Compile Include="Assets\Models\AbilityDefinition.cs" />
     <Compile Include="Assets\Scripts\LoadoutBootstrapper.cs" />
     <Compile Include="Assets\Scripts\EffectRunner.cs" />
+    <Compile Include="Assets\Scripts\UnitLoadout.cs" />
     <Compile Include="Assets\Scripts\UnitAnimationDriver.cs" />
     <Compile Include="Assets\Models\UnitDefinition.cs" />
     <Compile Include="Assets\Scripts\ProjectileSystem.cs" />
     <Compile Include="Assets\Scripts\CastingSystem.cs" />
     <Compile Include="Assets\Matthew Guz\Select Character\Scene Demo\Script\CameraRotation.cs" />
+    <Compile Include="Assets\Scripts\CooldownBarView.cs" />
     <Compile Include="Assets\Scripts\UnitStatus.cs" />
     <Compile Include="Assets\Models\PayloadDefinition.cs" />
     <Compile Include="Assets\Scripts\TargetRules.cs" />
@@ -81,6 +83,7 @@
     <Compile Include="Assets\Scripts\HealthBarView.cs" />
     <Compile Include="Assets\Models\ProjectileDefinition.cs" />
     <Compile Include="Assets\Models\AreaDefinition.cs" />
+    <Compile Include="Assets\Scripts\CooldownIconView.cs" />
     <Compile Include="Assets\Matthew Guz\Select Character\Scripts\ActivateWithClick.cs" />
     <Compile Include="Assets\Models\UnitAnimationSet.cs" />
     <Compile Include="Assets\Scripts\PickupRotate.cs" />

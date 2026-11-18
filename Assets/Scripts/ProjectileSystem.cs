@@ -257,20 +257,20 @@ public class ProjectileSystem : MonoBehaviour
         return pool;
     }
 
-    bool IsValidTarget(Projectile p, Unit target)
-    {
-        if (!target.IsTargetable) return false;
-        bool same = target.Team == p.team;
-        return p.Friendly ? same : !same;     // owner-on-friendly-shots rule still undecided
-    }
+    //bool IsValidTarget(Projectile p, Unit target)
+    //{
+    //    if (!target.IsTargetable) return false;
+    //    bool same = target.Team == p.team;
+    //    return p.Friendly ? same : !same;     // owner-on-friendly-shots rule still undecided
+    //}
 
-    bool TryHit(Projectile p, RaycastHit hit)   // skillshot path now reuses the same rule
-    {
-        Unit target = hit.collider.GetComponentInParent<Unit>();
-        if (target == null || TargetRules.IsValid(target, p.team, p.Friendly)) return false;
-        TargetRules.ApplyHit(p, target);
-        return true;
-    }
+    //bool TryHit(Projectile p, RaycastHit hit)   // skillshot path now reuses the same rule
+    //{
+    //    Unit target = hit.collider.GetComponentInParent<Unit>();
+    //    if (target == null || TargetRules.IsValid(target, p.team, p.Friendly)) return false;
+    //    TargetRules.ApplyHit(p, target);
+    //    return true;
+    //}
 
     static void SortByDistance(RaycastHit[] a, int n)
     {

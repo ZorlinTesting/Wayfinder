@@ -33,7 +33,12 @@ public class CastingSystem : MonoBehaviour
     {
         if (!caster.CanCast) return;
 
-        if (caster.readyAt.TryGetValue(ability, out float t) && Time.time < t) return;
+        //var cd = caster.Loadout.cooldowns.Find(c => c.abilityName == ability);
+        //if (caster.Loadout.readyAt.TryGetValue(ability, out float t) && Time.time < t) return;
+        //if (Time.time < cd.readyAt) return;
+
+        int slot = caster.Loadout.IndexOf(ability);
+        if (slot < 0 || !caster.Loadout.IsReady(slot)) return;      // TryCast
 
         Pointer pointer = Pointer.current;
         if (pointer == null) return;
@@ -57,7 +62,6 @@ public class CastingSystem : MonoBehaviour
     }
     private IEnumerator CastRoutine(AbilityDefinition ability, Unit caster, CastTarget target)
     {
-        if (ability == null) yield break;
 
         caster.ActionState = UAState.PreCasting;
         caster.NavAgent.isStopped = true;
@@ -93,7 +97,8 @@ public class CastingSystem : MonoBehaviour
                 BlinkUnit(ability, caster, target);
                 break;
         }
-        caster.readyAt[ability] = Time.time + ability.cooldownTime;
+        //caster.readyAt[ability] = Time.time + ability.cooldownTime;
+        caster.Loadout.StartCooldown(ability);
 
         caster.ActionState = UAState.CastingRecovery;
         yield return new WaitForSeconds(ability.recoveryTime);

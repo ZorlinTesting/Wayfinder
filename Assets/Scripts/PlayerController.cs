@@ -16,7 +16,7 @@ public class AbilityBinding
 {
     public InputActionReference input;
     public AbilityDefinition ability;
-    public CastMode castMode;
+    public CastMode defaultCastMode;
 }
 public enum CastMode { ShowIndicator, QuickCast }
 
@@ -25,25 +25,22 @@ public enum UAState { Idle, Moving, PreCasting, CastingStart, CastingRecovery, D
 
 public class PlayerController : MonoBehaviour
 {
-    [SerializeField] private UnitDefinition unitDef;
     private Unit playerUnit;
+    private Camera m_Camera;
 
+    [SerializeField] private UnitDefinition unitDef;
     [SerializeField] private ProjectileSystem projectileSystem;
     [SerializeField] private CastingSystem castingSystem;
 
-    //[SerializeField] private List<AbilityBinding> unitAbillities;
-
     private readonly List<(InputAction action, Action<InputAction.CallbackContext> handler)> bindings = new();
-    private readonly Dictionary<AbilityDefinition, float> readyAt = new();   // runtime state, separate from definitions
     private ObjectPool<GameObject> moveClickPool;
     private ObjectPool<GameObject> linearTargetPool;
 
 
     [SerializeField] private GameObject moveClickPrefab;
     [SerializeField] private GameObject linearTargetPrefab;
-
     [SerializeField] private float markerClickSec = 0.2f;
-    private Camera m_Camera;
+
     private InputAction moveAction;
     private InputAction stopAction;
     private InputAction commitAction;
@@ -230,8 +227,8 @@ public class PlayerController : MonoBehaviour
 
     #region Obsolete score count
     //private Rigidbody rb;
-    private int scoreCount = 0;
-    public TextMeshProUGUI scoreCountText;
+    //private int scoreCount = 0;
+    //public TextMeshProUGUI scoreCountText;
     //void Start()
     //{
     //    //rb = GetComponent<Rigidbody>();
@@ -241,16 +238,16 @@ public class PlayerController : MonoBehaviour
     //{
     //    scoreCountText.text = "Score: " + scoreCount.ToString();
     //}
-    private void OnTriggerEnter(Collider other)
-    {
-        if (other.gameObject.CompareTag("PickUp"))
-        {
-            other.gameObject.SetActive(false);
-            scoreCount = scoreCount + 1;
-            //SetCountText();
-        }
+    //private void OnTriggerEnter(Collider other)
+    //{
+    //    if (other.gameObject.CompareTag("PickUp"))
+    //    {
+    //        other.gameObject.SetActive(false);
+    //        scoreCount = scoreCount + 1;
+    //        //SetCountText();
+    //    }
 
-    }
+    //}
     #endregion
 
 }

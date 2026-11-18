@@ -8,10 +8,12 @@ public class UnitStatus : MonoBehaviour
 {
     [SerializeField] private StatusSystem statusSystem;
     public Unit unit;
+
+    #region runtime properties & flags
     public float Exp, Armor, MagicResist;
     public float MovementSpeed; // ties with Unit.NavAgent movement speed, maybe parameterized value.
     public int Level;
-    public List<StatusInstance> ActiveStatus;
+
     public float MaxHealth { get; private set; }
     //public float Health { get; private set; }
     private float _health;
@@ -27,8 +29,13 @@ public class UnitStatus : MonoBehaviour
             }
         }
     }
+
+    public List<StatusInstance> ActiveStatus;
+    public float MoveSpeedMultiplier { get; private set; } = 1f;
     public bool IsDead { get; private set; }
     public EffectFlag Flags { get; private set; }
+
+    #endregion
 
     public event Action<HitInfo, float> OnDamaged;   // (hit, final damage dealt)
     public event Action<Unit> OnDied;                // killer, nullable
@@ -59,6 +66,8 @@ public class UnitStatus : MonoBehaviour
         OnFlagsChanged -= unit.HandleFlags;
         OnDied -= unit.UnitDies;
     }
+
+    #region public methods
     public float ApplyDamage(in HitInfo hit)
     {
         if (IsDead || (Flags & EffectFlag.Invulnerable) != 0) return 0f;
@@ -79,22 +88,6 @@ public class UnitStatus : MonoBehaviour
         Debug.Log($"UNIT HP: {Health}");
         return final;                                 // lets lifesteal or "damage dealt" effects read it
     }
-
-    // temporary: user-suggested, not yet inspected
-    float Mitigation(DamageType t)
-    {
-        float r = t switch
-        {
-            DamageType.Physical => Armor,
-            DamageType.Magical => MagicResist,
-            _ => 0f
-        };
-        return r >= 0f ? 100f / (100f + r)            // 100 armor = 50% reduction
-                       : 2f - 100f / (100f - r);      // negative resist amplifies, bounded below 2x
-    }
-
-
-    public float MoveSpeedMultiplier { get; private set; } = 1f;
 
     public void AddStatus(StatusDefinition def, Unit source, float magnitude, float duration, int rank)
     {
@@ -130,28 +123,7 @@ public class UnitStatus : MonoBehaviour
         });
         Recompute();
     }
-    int CountOf(StatusDefinition def)
-    {
-        int n = 0;
-        for (int i = 0; i < ActiveStatus.Count; i++)
-            if (ActiveStatus[i].def == def) n++;
-        return n;
-    }
-    float CombineMagnitude(StatusDefinition def, float current, float incoming)
-    {
-        switch (def.magnitudeMode)
-        {
-            case MagnitudeMode.Sum: return Mathf.Min(current + incoming, def.maxMagnitude);
-            case MagnitudeMode.Replace: return incoming;
-            default: return Mathf.Max(current, incoming);   // Max
-        }
-    }
-    StatusInstance FindFirst(StatusDefinition def)
-    {
-        for (int i = 0; i < ActiveStatus.Count; i++)
-            if (ActiveStatus[i].def == def) return ActiveStatus[i];
-        return null;
-    }
+
     public void Recompute()
     {
         // Recompute: track the multiplier change
@@ -175,5 +147,44 @@ public class UnitStatus : MonoBehaviour
         Debug.Log($"[UnitStatus] {added}, {removed}, {oldMult}, {MoveSpeedMultiplier}");
         if (added != 0 || removed != 0 || !Mathf.Approximately(oldMult, MoveSpeedMultiplier))
             OnFlagsChanged?.Invoke(added, removed);   // subscribers just re-read Flags and multiplier
+    }
+    #endregion
+
+    #region helper methods
+    // temporary: agent-suggested, not yet inspected
+    float Mitigation(DamageType t)
+    {
+        float r = t switch
+        {
+            DamageType.Physical => Armor,
+            DamageType.Magical => MagicResist,
+            _ => 0f
+        };
+        return r >= 0f ? 100f / (100f + r)            // 100 armor = 50% reduction
+                       : 2f - 100f / (100f - r);      // negative resist amplifies, bounded below 2x
+    }
+
+    int CountOf(StatusDefinition def)
+    {
+        int n = 0;
+        for (int i = 0; i < ActiveStatus.Count; i++)
+            if (ActiveStatus[i].def == def) n++;
+        return n;
+    }
+    float CombineMagnitude(StatusDefinition def, float current, float incoming)
+    {
+        switch (def.magnitudeMode)
+        {
+            case MagnitudeMode.Sum: return Mathf.Min(current + incoming, def.maxMagnitude);
+            case MagnitudeMode.Replace: return incoming;
+            default: return Mathf.Max(current, incoming);   // Max
         }
     }
+    StatusInstance FindFirst(StatusDefinition def)
+    {
+        for (int i = 0; i < ActiveStatus.Count; i++)
+            if (ActiveStatus[i].def == def) return ActiveStatus[i];
+        return null;
+    }
+    #endregion
+}

@@ -6,25 +6,6 @@ using UnityEngine;
 using UnityEngine.AI;
 using static UnityEngine.CullingGroup;
 
-[Serializable]
-public class Loadout
-{
-    public const int SlotCount = 4;                       // Q, W, E, R
-    [SerializeField] AbilityDefinition[] slots = new AbilityDefinition[SlotCount];
-    public event Action<int, AbilityDefinition> OnSlotChanged;
-    public AbilityDefinition Get(int i) => slots[i];
-    public void Set(int i, AbilityDefinition a)
-    {
-        slots[i] = a;
-        OnSlotChanged?.Invoke(i, a);
-    }
-
-    public int IndexOf(AbilityDefinition a)
-    {
-        int index = Array.IndexOf(slots, a);
-        return index;
-    }
-}
 
 public class Unit : MonoBehaviour
 {
@@ -40,6 +21,8 @@ public class Unit : MonoBehaviour
     public float AimHeight => def.aimHeight;
     public int Team => def.team;
     //public UAState ActionState = UAState.Idle;
+
+    [SerializeField]
     private UAState _actionState;
     public UAState ActionState
     {
@@ -55,14 +38,15 @@ public class Unit : MonoBehaviour
     public bool IsTargetable = true;
 
     // cooldowns
-    public readonly Dictionary<AbilityDefinition, float> readyAt = new();   // runtime state, separate from definitions
+    //public readonly Dictionary<AbilityDefinition, float> readyAt = new();   // runtime state, separate from definitions
 
     //void Awake() => NavAgent = GetComponent<NavMeshAgent>();
 
     void Awake()
     {
         NavAgent = GetComponent<NavMeshAgent>();
-        Animation = GetComponent<UnitAnimationDriver>(); 
+        Animation = GetComponent<UnitAnimationDriver>();
+        Loadout.Init();
     }
     void Update()
     {

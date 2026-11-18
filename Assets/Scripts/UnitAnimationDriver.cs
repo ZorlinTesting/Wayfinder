@@ -31,14 +31,11 @@ public class UnitAnimationDriver : MonoBehaviour
         anim.SetInteger(StateHash, (int)state);
     }
 
-    readonly float[] castLength = new float[Loadout.SlotCount];
-
-    // derived from SlotCount, never hand-typed
-    static readonly int[] CastStateHash = BuildHashes("Cast_");
-    static readonly int[] RecoverStateHash = BuildHashes("Recover_");
-    static int[] BuildHashes(string prefix)
+    float[] castLength;
+    int[] CastStateHash, RecoverStateHash;
+    static int[] BuildHashes(string prefix, int count)
     {
-        var h = new int[Loadout.SlotCount];
+        var h = new int[count];
         for (int i = 0; i < h.Length; i++) h[i] = Animator.StringToHash(prefix + i);
         return h;
     }
@@ -47,13 +44,18 @@ public class UnitAnimationDriver : MonoBehaviour
     {
         if (anim == null || unit == null) { Debug.LogError($"{name}: anim/unit missing", this); return; }
 
+        int n = unit.Loadout.SlotCount;
+        castLength = new float[n];
+        CastStateHash = BuildHashes("Cast_", n);
+        RecoverStateHash = BuildHashes("Recover_", n);
+
         ovr = new AnimatorOverrideController(anim.runtimeAnimatorController); // one instance per unit, never shared
         anim.runtimeAnimatorController = ovr;
         unit.Loadout.OnSlotChanged += BindSlot;
 
         unit.OnStateChanged += HandleStateChanged;
 
-        Validate();
+        Validate(n);
     }
 
     // TODO(anim-swap): Set() is startup-only today. Before calling it in-game, or swapping a unit's
@@ -94,9 +96,8 @@ public class UnitAnimationDriver : MonoBehaviour
 
     [System.Diagnostics.Conditional("UNITY_EDITOR")]
     //[System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
-    void Validate()
+    void Validate(int n)
     {
-        int n = Loadout.SlotCount;
         if (placeholderCast.Length != n || placeholderRecover.Length != n)
             Debug.LogError($"{name}: placeholder arrays must have {n} entries", this);
 

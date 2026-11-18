@@ -62,7 +62,7 @@ GameObject:
   - component: {fileID: 2503703237255146685}
   - component: {fileID: 1576332197100416182}
   m_Layer: 5
-  m_Name: HealthBar 1
+  m_Name: HealthBar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

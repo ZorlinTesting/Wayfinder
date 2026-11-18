@@ -11,7 +11,6 @@ public class HealthBarView : MonoBehaviour
         Unbind();
         status = s;
         status.OnHealthChanged += Refresh;
-        status.OnDied += Clear;
         Refresh(status.Health, status.MaxHealth);   // initial state
     }
 
@@ -30,10 +29,6 @@ public class HealthBarView : MonoBehaviour
         var p = mask.padding;
         p.z = width * (1f - ratio);   // clip from the right
         mask.padding = p;
-    }
-    void Clear(Unit killer)
-    {
-        gameObject.SetActive(false);
     }
 
 }
