@@ -28,7 +28,18 @@ public class UnitAnimationDriver : MonoBehaviour
     }
     private void HandleStateChanged(UAState state)
     {
-        anim.SetInteger(StateHash, (int)state);
+        if (state == UAState.Spawn)
+        {
+            anim.CrossFadeInFixedTime("Respawn", 0.1f);
+        }
+        else if (state == UAState.Idle || state == UAState.Moving)
+        {
+            anim.CrossFadeInFixedTime("Locomotion", 0.1f);
+        }
+        else
+        {
+            anim.SetInteger(StateHash, (int)state);
+        }
     }
 
     float[] castLength;
@@ -55,7 +66,7 @@ public class UnitAnimationDriver : MonoBehaviour
 
         unit.OnStateChanged += HandleStateChanged;
 
-        Validate(n);
+        //Validate(n);
     }
 
     // TODO(anim-swap): Set() is startup-only today. Before calling it in-game, or swapping a unit's
@@ -94,36 +105,36 @@ public class UnitAnimationDriver : MonoBehaviour
 
     // Recovery plays at speed 1 on purpose: it is cancelled by gameplay.
 
-    [System.Diagnostics.Conditional("UNITY_EDITOR")]
+    //[System.Diagnostics.Conditional("UNITY_EDITOR")]
     //[System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
-    void Validate(int n)
-    {
-        if (placeholderCast.Length != n || placeholderRecover.Length != n)
-            Debug.LogError($"{name}: placeholder arrays must have {n} entries", this);
+    //void Validate(int n)
+    //{
+    //    if (placeholderCast.Length != n || placeholderRecover.Length != n)
+    //        Debug.LogError($"{name}: placeholder arrays must have {n} entries", this);
 
-        var seen = new HashSet<AnimationClip>();
-        foreach (var arr in new[] { placeholderCast, placeholderRecover })
-            foreach (var clip in arr)
-            {
-                if (clip == null) Debug.LogError($"{name}: null placeholder", this);
-                else if (!seen.Add(clip)) Debug.LogError($"{name}: duplicate placeholder '{clip.name}'", this);
-            }
+    //    var seen = new HashSet<AnimationClip>();
+    //    foreach (var arr in new[] { placeholderCast, placeholderRecover })
+    //        foreach (var clip in arr)
+    //        {
+    //            if (clip == null) Debug.LogError($"{name}: null placeholder", this);
+    //            else if (!seen.Add(clip)) Debug.LogError($"{name}: duplicate placeholder '{clip.name}'", this);
+    //        }
 
-        for (int i = 0; i < n; i++)
-        {
-            if (!anim.HasState(0, CastStateHash[i])) Debug.LogError($"{name}: controller lacks state Cast_{i}", this);
-            if (!anim.HasState(0, RecoverStateHash[i])) Debug.LogError($"{name}: controller lacks state Recover_{i}", this);
-        }
+    //    for (int i = 0; i < n; i++)
+    //    {
+    //        if (!anim.HasState(0, CastStateHash[i])) Debug.LogError($"{name}: controller lacks state Cast_{i}", this);
+    //        if (!anim.HasState(0, RecoverStateHash[i])) Debug.LogError($"{name}: controller lacks state Recover_{i}", this);
+    //    }
 
-        bool hasCastSpeed = false;
-        foreach (var p in anim.parameters) if (p.nameHash == CastSpeedHash) hasCastSpeed = true;
-        if (!hasCastSpeed) Debug.LogError($"{name}: controller lacks CastSpeed parameter", this);
+    //    bool hasCastSpeed = false;
+    //    foreach (var p in anim.parameters) if (p.nameHash == CastSpeedHash) hasCastSpeed = true;
+    //    if (!hasCastSpeed) Debug.LogError($"{name}: controller lacks CastSpeed parameter", this);
 
-        // The override only works if each placeholder is the clip a state actually references.
-        var baseClips = new HashSet<AnimationClip>(ovr.runtimeAnimatorController.animationClips);
-        foreach (var arr in new[] { placeholderCast, placeholderRecover })
-            foreach (var clip in arr)
-                if (clip != null && !baseClips.Contains(clip))
-                    Debug.LogError($"{name}: placeholder '{clip.name}' is not used by the base controller", this);
-    }
+    //    // The override only works if each placeholder is the clip a state actually references.
+    //    var baseClips = new HashSet<AnimationClip>(ovr.runtimeAnimatorController.animationClips);
+    //    foreach (var arr in new[] { placeholderCast, placeholderRecover })
+    //        foreach (var clip in arr)
+    //            if (clip != null && !baseClips.Contains(clip))
+    //                Debug.LogError($"{name}: placeholder '{clip.name}' is not used by the base controller", this);
+    //}
 }

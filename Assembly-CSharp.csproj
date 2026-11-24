@@ -69,6 +69,7 @@
     <Compile Include="Assets\Models\AbilityDefinition.cs" />
     <Compile Include="Assets\Scripts\LoadoutBootstrapper.cs" />
     <Compile Include="Assets\Scripts\EffectRunner.cs" />
+    <Compile Include="Assets\Scripts\TempUnitSpawner.cs" />
     <Compile Include="Assets\Scripts\UnitLoadout.cs" />
     <Compile Include="Assets\Scripts\UnitAnimationDriver.cs" />
     <Compile Include="Assets\Models\UnitDefinition.cs" />

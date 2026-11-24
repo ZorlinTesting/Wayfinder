@@ -21,7 +21,7 @@ public class AbilityBinding
 public enum CastMode { ShowIndicator, QuickCast }
 
 // Unit Action State
-public enum UAState { Idle, Moving, PreCasting, CastingStart, CastingRecovery, Dead }
+public enum UAState { Idle, Moving, PreCasting, CastingStart, CastingRecovery, Dead, Spawn }
 
 public class PlayerController : MonoBehaviour
 {

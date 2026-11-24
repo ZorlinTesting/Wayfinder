@@ -13,10 +13,11 @@ public class UnitStatus : MonoBehaviour
     public float Exp, Armor, MagicResist;
     public float MovementSpeed; // ties with Unit.NavAgent movement speed, maybe parameterized value.
     public int Level;
-
-    public float MaxHealth { get; private set; }
+    
+    [field:SerializeField][Tooltip("Inspector: readonly")] public float MaxHealth { get; private set; }
     //public float Health { get; private set; }
-    private float _health;
+    [Tooltip("Inspector: readonly")]
+    [SerializeField] private float _health;
     public float Health
     {
         get => _health;
@@ -39,6 +40,7 @@ public class UnitStatus : MonoBehaviour
 
     public event Action<HitInfo, float> OnDamaged;   // (hit, final damage dealt)
     public event Action<Unit> OnDied;                // killer, nullable
+    public event Action OnSpawn;
     public event Action<EffectFlag, EffectFlag> OnFlagsChanged;   // (added, removed)
 
     public event Action<float, float> OnHealthChanged;
@@ -52,7 +54,10 @@ public class UnitStatus : MonoBehaviour
         {
             Debug.Log($"[UnitStatus] StatusSystem not attached for {unit.name}");
         }
-        statusSystem.Register(this);
+        else
+        {
+            statusSystem.Register(this);
+        }
         MaxHealth = unit.def.baseHealth;
         _health = MaxHealth;
         Armor = unit.def.baseArmor;
@@ -60,21 +65,32 @@ public class UnitStatus : MonoBehaviour
 
         OnFlagsChanged += unit.HandleFlags;
         OnDied += unit.UnitDies;
+        OnSpawn += unit.UnitSpawn;
     }
     void OnDestroy()
     {
         OnFlagsChanged -= unit.HandleFlags;
         OnDied -= unit.UnitDies;
+        OnSpawn -= unit.UnitSpawn;
     }
 
     #region public methods
+    public void SetStatusSystem(StatusSystem system)
+    {
+        statusSystem = system;
+        statusSystem.Register(this);
+    }
+    public void SpawnTrigger()
+    {
+        OnSpawn?.Invoke();
+    }
     public float ApplyDamage(in HitInfo hit)
     {
         if (IsDead || (Flags & EffectFlag.Invulnerable) != 0) return 0f;
 
         float final = hit.amount * Mitigation(hit.type);
         Health = Mathf.Clamp(Health - final, 0f, MaxHealth);
-        OnDamaged?.Invoke(hit, final);
+        OnDamaged?.Invoke(hit, final);  // 24/11: nothing is subscribed
 
         if (Health <= 0f)
         {
@@ -88,7 +104,15 @@ public class UnitStatus : MonoBehaviour
         Debug.Log($"UNIT HP: {Health}");
         return final;                                 // lets lifesteal or "damage dealt" effects read it
     }
+    public float ApplyHeal(in HitInfo hit)
+    {
+        if (IsDead || (Flags & EffectFlag.Invulnerable) != 0) return 0f;
 
+        float final = hit.amount;   // TODO: add multiplier
+        Health = Mathf.Clamp(Health + final, 0f, MaxHealth);
+        Debug.Log($"UNIT HP: {Health}");
+        return final;                                 // lets lifesteal or "damage dealt" effects read it
+    }
     public void AddStatus(StatusDefinition def, Unit source, float magnitude, float duration, int rank)
     {
         if (IsDead) return;

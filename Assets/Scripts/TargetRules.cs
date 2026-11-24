@@ -11,11 +11,4 @@ public static class TargetRules
         bool sameTeam = target.Team == sourceTeam;
         return friendly ? sameTeam : !sameTeam;
     }
-
-    public static void ApplyHit(Projectile p, Unit target)
-    { 
-    }
-
-    public static void ApplyHit(Area a, Unit target) { /* TODO: HitInfo -> target.Health.Apply */ }
-
 }

@@ -95,6 +95,16 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "TempSpawn",
+                    "type": "Button",
+                    "id": "ac26e05e-28ec-4096-be61-be98abe334f2",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -260,6 +270,17 @@
                     "processors": "",
                     "groups": "",
                     "action": "Cast4",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "51051618-8be4-4f4a-951e-a836e25206cc",
+                    "path": "<Keyboard>/space",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "TempSpawn",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

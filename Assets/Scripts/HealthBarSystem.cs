@@ -48,8 +48,7 @@ public class HealthBarSystem : MonoBehaviour
             AddEntryRuntime(e);
     }
 
-    // call this method when spawning new unit
-    public void AddEntryRuntime(Entry e)
+    private void AddEntryRuntime(Entry e)
     {
         e.healthBar = pool.Get();
         e.healthView = e.healthBar.GetComponent<HealthBarView>();
@@ -59,6 +58,14 @@ public class HealthBarSystem : MonoBehaviour
 
         e.onDied = _ => RemoveEntry(e);
         e.target.Status.OnDied += e.onDied;
+
+        e.target.Status.SpawnTrigger();
+    }
+    // call this method when spawning new unit
+    public void AddEntry(Entry e)
+    {
+        AddEntryRuntime(e);
+        entries.Add(e);
     }
     void BindAbilities(Entry e)
     {
@@ -68,6 +75,7 @@ public class HealthBarSystem : MonoBehaviour
 
         e.cooldownBar.pivot = bottomBarPivot;
     }
+    // TODO: for non-disposable units, add entry to "Inactive" instead of remove 
     void RemoveEntry(Entry e)
     {
         if (e.healthBar == null) return;             // already removed: prevents a double release

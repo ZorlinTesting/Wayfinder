@@ -105,7 +105,8 @@ public class ProjectileSystem : MonoBehaviour
 
                 bool valid = hitUnit != null && hitUnit.IsTargetable;   // destroyed units compare == null
 
-                if (valid && TargetRules.IsValid(hitUnit, p.team, p.Friendly))
+                if (!TargetRules.IsValid(hitUnit, p.team, p.Friendly)) break;
+                if (valid)
                 {
                     var ctx = new EffectContext
                     {

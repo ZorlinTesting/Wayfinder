@@ -54,7 +54,8 @@ public class CastingSystem : MonoBehaviour
             };
             //Debug.Log($"Unit position: {target.unit.transform.position}");
 
-            if (!HasValidTarget(ability, target)) return;
+            if (!HasValidTarget(ability, caster, target)) return;  
+            // TODO: Raise UI to inform invalid cast target
 
             castRoutine = StartCoroutine(CastRoutine(ability, caster, target));
             castReference = (caster, castRoutine);
@@ -76,7 +77,7 @@ public class CastingSystem : MonoBehaviour
 
         yield return new WaitForSeconds(ability.castTime);
 
-        if (!HasValidTarget(ability, target))
+        if (!HasValidTarget(ability, caster, target))
         {
             //caster.ExitCast();
             ExitCast(caster);   // fizzle: no projectile, no cooldown spent
@@ -144,5 +145,31 @@ public class CastingSystem : MonoBehaviour
         if (proj == null) return false;                                           // misconfigured asset
         if (proj.projectileType != ProjectileTargetType.Homing) return true;
         return target.unit != null && target.unit.IsTargetable;
+    }
+
+    bool HasValidTarget(AbilityDefinition ability, Unit caster, CastTarget target)
+    {
+        switch (ability.abilityTargetType)
+        {
+            case AbilityTargetType.Area:
+                // Point or unit both fine.
+                return true;
+
+            case AbilityTargetType.Linear:
+                {
+                    var proj = ability.associatedProjectile;
+                    if (proj == null) return false;                       // misconfigured asset
+
+                    // Skillshots are aimed at a direction/point, so no unit is required.
+                    if (proj.projectileType != ProjectileTargetType.Homing) return true;
+
+                    // Homing needs a unit that passes the shared team + targetable rules.
+                    bool friendly = proj.targetUnit == ProjectileUnitTarget.Friend;
+                    return TargetRules.IsValid(target.unit, caster.Team, friendly);
+                }
+
+            default:
+                return false;
+        }
     }
 }

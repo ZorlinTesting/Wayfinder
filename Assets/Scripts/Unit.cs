@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEditor.PackageManager;
@@ -13,6 +14,7 @@ public class Unit : MonoBehaviour
     public UnitStatus Status;
     public NavMeshAgent NavAgent { get; private set; }
     public UnitAnimationDriver Animation {  get; private set; }
+    public BoxCollider Collider { get; private set; }
     [Tooltip("Runtime mirror of equipped abilities. Written only by Loadout.Set (bootstrapper at Start). " +
          "Inspector edits do NOT reach the animator.")]
     [SerializeField] Loadout loadout = new();
@@ -46,6 +48,7 @@ public class Unit : MonoBehaviour
     {
         NavAgent = GetComponent<NavMeshAgent>();
         Animation = GetComponent<UnitAnimationDriver>();
+        Collider = GetComponentInChildren<BoxCollider>();
         Loadout.Init();
     }
     void Update()
@@ -99,9 +102,24 @@ public class Unit : MonoBehaviour
 
     public void UnitDies(Unit killer)
     {
-        gameObject.SetActive(false);
+        //gameObject.SetActive(false);
         //IsAlive = false;
         ActionState = UAState.Dead;
+        Collider.enabled = false;
+    }
+    [SerializeField] private float spawnDuration = 3.0f;
+
+    public void UnitSpawn()
+    {
+        StartCoroutine(Spawn());
+    }
+    private IEnumerator Spawn()
+    {
+        ActionState = UAState.Spawn;
+
+        yield return new WaitForSeconds(spawnDuration);
+
+        ActionState = UAState.Idle;
     }
     #endregion
 }

@@ -18,7 +18,7 @@ MonoBehaviour:
   windupTime: 0.2
   castTime: 0.2
   recoveryTime: 0.3
-  cooldownTime: 0.7
+  cooldownTime: 3
   associatedProjectile: {fileID: 0}
   associatedArea: {fileID: 11400000, guid: 2529a86c7a20133419c4ee1b79dd7b13, type: 2}
   associatedStatus: {fileID: 0}

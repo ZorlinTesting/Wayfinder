@@ -19,7 +19,7 @@ public struct PayloadEntry
         => (a == null || a.Length == 0) ? 0f : a[Mathf.Clamp(rank, 0, a.Length - 1)];
 }
 
-public enum DamageType { Physical, Magical, True }
+public enum DamageType { Physical, Magical, True, HpChange }
 public struct HitInfo
 {
     public Unit source;        // credit, kill attribution, lifesteal later
@@ -46,9 +46,10 @@ public static class EffectRunner
                     target.ApplyDamage(new HitInfo
                     { source = ctx.owner, amount = e.Value(ctx.abilityRank), type = e.damageType });
                     break;
-                //case PayloadKind.Heal:
-                //    target.ApplyHeal(e.Value(ctx.abilityRank));
-                //    break;
+                case PayloadKind.Heal:
+                    target.ApplyHeal(new HitInfo
+                    { source = ctx.owner, amount = e.Value(ctx.abilityRank), type = e.damageType });
+                    break;
                 case PayloadKind.Status:
                     target.AddStatus(e.status, ctx.owner,
                         magnitude: e.Value(ctx.abilityRank),
