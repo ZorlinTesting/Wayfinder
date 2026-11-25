@@ -681,6 +681,7 @@ GameObject:
   - component: {fileID: 462705576}
   - component: {fileID: 462705577}
   - component: {fileID: 462705578}
+  - component: {fileID: 462705579}
   m_Layer: 0
   m_Name: SystemsGO
   m_TagString: Untagged
@@ -717,6 +718,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CastingSystem
   projectileSystem: {fileID: 462705574}
   areaSystem: {fileID: 462705575}
+  movementSystem: {fileID: 462705579}
 --- !u!114 &462705574
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -793,10 +795,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e624db448884e5b4185621942e0fd3c0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  unitPrefab: {fileID: 6878304295374012012, guid: 233cbf188b52c704bb4177107bd4e309, type: 3}
+  unitPrefab: {fileID: 461306427917728914, guid: 21f825e9affab574984c461c3efa69c8, type: 3}
   healthBarSystem: {fileID: 462705577}
   statusSystem: {fileID: 462705576}
   trigger: {fileID: -5239632820128816184, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+--- !u!114 &462705579
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 462705571}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a031aa77e902efa41a0a5494e56f4954, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  defaultStoppingDistance: 0.1
 --- !u!1 &818158990
 GameObject:
   m_ObjectHideFlags: 0
@@ -1460,15 +1475,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d2a14a9fd64802841b22db63c6058841, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.045458823
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d2a14a9fd64802841b22db63c6058841, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.75
+      value: -0.58
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d2a14a9fd64802841b22db63c6058841, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.08264874
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d2a14a9fd64802841b22db63c6058841, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1775,6 +1790,7 @@ MonoBehaviour:
   unitDef: {fileID: 11400000, guid: c6b9e6ad2b97e50478df4d4c6f8c5755, type: 2}
   projectileSystem: {fileID: 462705574}
   castingSystem: {fileID: 462705573}
+  movementSystem: {fileID: 462705579}
   moveClickPrefab: {fileID: 2223868421553160559, guid: e0a479617208ba849acb812e204d777d, type: 3}
   linearTargetPrefab: {fileID: 4505870879754499229, guid: 264c95c62bb6c0d43b7bd267f589345a, type: 3}
   markerClickSec: 0.35
@@ -1868,8 +1884,8 @@ Transform:
   m_GameObject: {fileID: 1641414068}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.75, z: 0}
-  m_LocalScale: {x: 1, y: 0.75, z: 1}
+  m_LocalPosition: {x: 0, y: 1, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 295934733}
@@ -1996,17 +2012,9 @@ MonoBehaviour:
   - input: {fileID: 5623340034407783381, guid: 052faaac586de48259a63d0c4782560b, type: 3}
     ability: {fileID: 11400000, guid: 6cc44c1a85aa9c345827caa78dc11f55, type: 2}
     defaultCastMode: 1
---- !u!114 &1666300733 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1913506925237799985, guid: 21f825e9affab574984c461c3efa69c8, type: 3}
-  m_PrefabInstance: {fileID: 4805030540769459815}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b441d583a38938c4188d34e5f020ccdf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UnitStatus
+  - input: {fileID: 9160200023799732728, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    ability: {fileID: 11400000, guid: 59a617dd68699fc489b06813d4bb20de, type: 2}
+    defaultCastMode: 1
 --- !u!1 &1759463409
 GameObject:
   m_ObjectHideFlags: 0
@@ -2823,10 +2831,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4990276746329762348, guid: 21f825e9affab574984c461c3efa69c8, type: 3}
-      propertyPath: Status
-      value: 
-      objectReference: {fileID: 1666300733}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

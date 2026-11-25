@@ -10,30 +10,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f3158ed337262d42a5daeac64a087d8, type: 3}
-  m_Name: HomingToEnemy
+  m_Name: Proj_LinearToFriend
   m_EditorClassIdentifier: Assembly-CSharp::ProjectileDefinition
-  targetUnit: 1
+  targetUnit: 0
   collisionType: 0
-  projectileType: 1
-  projectileSpeed: 10
+  projectileType: 0
+  projectileSpeed: 5
   projectileRange: 10
   projectileWidth: 0.3
   projectileLength: 0.45
-  projectilePrefab: {fileID: 6460392468438562567, guid: 2355b6c2378de2e41b8b30b70759e698, type: 3}
-  onHit:
-  - kind: 2
-    valuePerRank:
-    - 0.4
-    - 0.6
-    - 0.8
-    durationPerRank: []
-    damageType: 0
-    status: {fileID: 11400000, guid: 23c80c7f4ccd92548bc89694d7237432, type: 2}
-  - kind: 0
-    valuePerRank:
-    - 10
-    - 10
-    - 10
-    durationPerRank: []
-    damageType: 0
-    status: {fileID: 0}
+  projectilePrefab: {fileID: 6460392468438562567, guid: e8a0217532f48bc4b851e8953493b54d, type: 3}

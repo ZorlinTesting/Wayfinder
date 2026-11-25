@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f3158ed337262d42a5daeac64a087d8, type: 3}
-  m_Name: LinearToEnemy
+  m_Name: Proj_LinearToEnemy
   m_EditorClassIdentifier: Assembly-CSharp::ProjectileDefinition
   targetUnit: 1
   collisionType: 0
@@ -31,7 +31,7 @@ MonoBehaviour:
     status: {fileID: 11400000, guid: a101574384975fe4badee4e1998a29e2, type: 2}
   - kind: 0
     valuePerRank:
-    - 1
+    - 10
     durationPerRank: []
     damageType: 0
     status: {fileID: 0}

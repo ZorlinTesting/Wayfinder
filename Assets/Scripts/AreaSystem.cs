@@ -20,7 +20,7 @@ public class Area
     public float FirstTickDelay => def.firstTickDelay;
     public float elapsed;
     public GameObject visual;
-    public bool Friendly => def.targetUnit == ProjectileUnitTarget.Friend;
+    //public bool Friendly => def.targetUnit == AbilityTeamTarget.Friend;
 
     public readonly Dictionary<Unit, float> nextHitAt = new();   // replaces alreadyHit
     public float Sensitivity => def.overlapSensitivity;
@@ -191,11 +191,11 @@ public class AreaSystem : MonoBehaviour
             }
 
 
-            if (!Overlaps(a, u) || !TargetRules.IsValid(u, a.team, a.Friendly)) continue;
+            if (!Overlaps(a, u) || !TargetRules.IsValid(u, a.team, a.def.targetUnit)) continue;
             a.nextHitAt[u] = life + a.TickTime;
             bool valid = u != null && u.IsTargetable;   // destroyed units compare == null
 
-            if (valid && TargetRules.IsValid(u, a.team, a.Friendly))
+            if (valid && TargetRules.IsValid(u, a.team, a.def.targetUnit))
             {
                 var ctx = new EffectContext
                 {

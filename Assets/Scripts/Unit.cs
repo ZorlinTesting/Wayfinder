@@ -14,7 +14,7 @@ public class Unit : MonoBehaviour
     public UnitStatus Status;
     public NavMeshAgent NavAgent { get; private set; }
     public UnitAnimationDriver Animation {  get; private set; }
-    public BoxCollider Collider { get; private set; }
+    public CapsuleCollider Collider { get; private set; }
     [Tooltip("Runtime mirror of equipped abilities. Written only by Loadout.Set (bootstrapper at Start). " +
          "Inspector edits do NOT reach the animator.")]
     [SerializeField] Loadout loadout = new();
@@ -48,7 +48,7 @@ public class Unit : MonoBehaviour
     {
         NavAgent = GetComponent<NavMeshAgent>();
         Animation = GetComponent<UnitAnimationDriver>();
-        Collider = GetComponentInChildren<BoxCollider>();
+        Collider = GetComponentInChildren<CapsuleCollider>();
         Loadout.Init();
     }
     void Update()
@@ -121,17 +121,7 @@ public class Unit : MonoBehaviour
 
         ActionState = UAState.Idle;
     }
+
     #endregion
 }
 
-
-public struct EffectContext
-{
-    public Unit owner;
-    public int team;
-    public Vector3 origin, direction;
-    public Unit targetUnit;
-    public Vector3? hitPoint;
-    public int chainDepth;
-    public int abilityRank;
-}

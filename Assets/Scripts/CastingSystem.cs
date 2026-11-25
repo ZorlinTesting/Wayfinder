@@ -1,3 +1,4 @@
+using NUnit.Framework.Internal;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -20,6 +21,7 @@ public class CastingSystem : MonoBehaviour
 {
     [SerializeField] private ProjectileSystem projectileSystem;
     [SerializeField] private AreaSystem areaSystem;
+    [SerializeField] private MovementSystem movementSystem;
 
     private Coroutine castRoutine;
     private (Unit caster, Coroutine castRoutine) castReference = new ();
@@ -52,14 +54,48 @@ public class CastingSystem : MonoBehaviour
                 point = hit.point,
                 unit = hit.collider.GetComponentInParent<Unit>()
             };
-            //Debug.Log($"Unit position: {target.unit.transform.position}");
 
-            if (!HasValidTarget(ability, caster, target)) return;  
-            // TODO: Raise UI to inform invalid cast target
+            switch (TargetRules.Validate(ability, caster, target))
+            {
+                case CastCheck.Ok: break;
+                case CastCheck.InvalidTarget:
+                    Debug.Log($"Unit is not a valid target");
+                    return;
+                case CastCheck.OutOfRange:
+                    Debug.Log($"Target unit is out of range");
+                    if (ability.abilityRangeType == AbilityRangeType.MoveThenCast)
+                    {
+                        castRoutine = StartCoroutine(ApproachThenCast(ability, caster, target));
+                        castReference = (caster, castRoutine);
+                    }
 
+                    return;   // note: return, never fall through                default: Debug.LogError($"{ability.name} misconfigured"); return;
+            }
             castRoutine = StartCoroutine(CastRoutine(ability, caster, target));
             castReference = (caster, castRoutine);
         }
+    }
+    IEnumerator ApproachThenCast(AbilityDefinition ability, Unit caster, CastTarget target)
+    {
+        var need = TargetRules.Resolve(ability);
+
+        while (true)
+        {
+            // Refresh the target each frame so homing/unit targets are tracked
+            var check = TargetRules.Validate(ability, caster, target);
+
+            if (check == CastCheck.Ok) break;                       // in range: go cast
+            if (check != CastCheck.OutOfRange) yield break;         // died, untargetable, etc.
+
+            Vector3 dest = need == TargetNeed.Unit ? target.unit.transform.position : target.point;
+            movementSystem.MoveTowards(caster, dest, ability.maxCastRange * 0.9f);
+            caster.ActionState = UAState.MoveToCast;
+            yield return null;
+            if (!caster.CanCast) yield break;                       // stunned, new order issued, etc.
+        }
+
+        movementSystem.Stop(caster);
+        yield return CastRoutine(ability, caster, target);
     }
     private IEnumerator CastRoutine(AbilityDefinition ability, Unit caster, CastTarget target)
     {
@@ -77,7 +113,8 @@ public class CastingSystem : MonoBehaviour
 
         yield return new WaitForSeconds(ability.castTime);
 
-        if (!HasValidTarget(ability, caster, target))
+        var check = TargetRules.Validate(ability, caster, target);
+        if (check == CastCheck.InvalidTarget)
         {
             //caster.ExitCast();
             ExitCast(caster);   // fizzle: no projectile, no cooldown spent
@@ -138,38 +175,14 @@ public class CastingSystem : MonoBehaviour
         castReference.caster.NavAgent.isStopped = false;
     }
 
-    bool HasValidTarget(AbilityDefinition ability, CastTarget target)
-    {
-        if (ability.abilityTargetType != AbilityTargetType.Linear) return true;   // Area: point or unit both fine
-        var proj = ability.associatedProjectile;
-        if (proj == null) return false;                                           // misconfigured asset
-        if (proj.projectileType != ProjectileTargetType.Homing) return true;
-        return target.unit != null && target.unit.IsTargetable;
-    }
+    //bool HasValidTarget(AbilityDefinition ability, CastTarget target)
+    //{
+    //    if (ability.abilityTargetType != AbilityTargetType.Linear) return true;   // Area: point or unit both fine
+    //    var proj = ability.associatedProjectile;
+    //    if (proj == null) return false;                                           // misconfigured asset
+    //    if (proj.projectileType != ProjectileTargetType.Homing) return true;
+    //    return target.unit != null && target.unit.IsTargetable;
+    //}
 
-    bool HasValidTarget(AbilityDefinition ability, Unit caster, CastTarget target)
-    {
-        switch (ability.abilityTargetType)
-        {
-            case AbilityTargetType.Area:
-                // Point or unit both fine.
-                return true;
 
-            case AbilityTargetType.Linear:
-                {
-                    var proj = ability.associatedProjectile;
-                    if (proj == null) return false;                       // misconfigured asset
-
-                    // Skillshots are aimed at a direction/point, so no unit is required.
-                    if (proj.projectileType != ProjectileTargetType.Homing) return true;
-
-                    // Homing needs a unit that passes the shared team + targetable rules.
-                    bool friendly = proj.targetUnit == ProjectileUnitTarget.Friend;
-                    return TargetRules.IsValid(target.unit, caster.Team, friendly);
-                }
-
-            default:
-                return false;
-        }
-    }
 }

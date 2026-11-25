@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq.Expressions;
 using TMPro;
 using UnityEngine;
@@ -21,7 +22,8 @@ public class AbilityBinding
 public enum CastMode { ShowIndicator, QuickCast }
 
 // Unit Action State
-public enum UAState { Idle, Moving, PreCasting, CastingStart, CastingRecovery, Dead, Spawn }
+// TODO: MoveToCast to index 2; Adjust AnimatorControllers accordingly.
+public enum UAState { Idle, Moving, PreCasting, CastingStart, CastingRecovery, Dead, Spawn, MoveToCast }
 
 public class PlayerController : MonoBehaviour
 {
@@ -31,7 +33,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private UnitDefinition unitDef;
     [SerializeField] private ProjectileSystem projectileSystem;
     [SerializeField] private CastingSystem castingSystem;
-
+    [SerializeField] private MovementSystem movementSystem;
     private readonly List<(InputAction action, Action<InputAction.CallbackContext> handler)> bindings = new();
     private ObjectPool<GameObject> moveClickPool;
     private ObjectPool<GameObject> linearTargetPool;
@@ -170,12 +172,12 @@ public class PlayerController : MonoBehaviour
         {
             GameObject marker = moveClickPool.Get();
             StartCoroutine(ShowMarker(marker, hit));
-            playerUnit.NavAgent.SetDestination(hit.point);
 
-            if (playerUnit.ActionState == UAState.PreCasting)
+            if (playerUnit.ActionState == UAState.PreCasting || playerUnit.ActionState == UAState.MoveToCast)
             {
                 castingSystem.CancelCast();
             }
+            movementSystem.MoveTowards(playerUnit, hit.point);
             playerUnit.ActionState = UAState.Moving;
         }
     }
@@ -193,9 +195,14 @@ public class PlayerController : MonoBehaviour
         switch (playerUnit.ActionState)
         {
             case UAState.Moving:
-                if (playerUnit.NavAgent.hasPath) { playerUnit.NavAgent.ResetPath(); }
+                //if (playerUnit.NavAgent.hasPath) { playerUnit.NavAgent.ResetPath(); }
+                movementSystem.Stop(playerUnit);
                 break;
             case UAState.PreCasting:
+                castingSystem.CancelCast();
+                break;
+            case UAState.MoveToCast:
+                movementSystem.Stop(playerUnit);
                 castingSystem.CancelCast();
                 break;
         }
@@ -221,33 +228,5 @@ public class PlayerController : MonoBehaviour
                 actionOnDestroy: go => DestroyImmediate(go),
                 defaultCapacity: 1, maxSize: 2);
     }
-
-
     #endregion
-
-    #region Obsolete score count
-    //private Rigidbody rb;
-    //private int scoreCount = 0;
-    //public TextMeshProUGUI scoreCountText;
-    //void Start()
-    //{
-    //    //rb = GetComponent<Rigidbody>();
-    //    SetCountText();
-    //}
-    //void SetCountText()
-    //{
-    //    scoreCountText.text = "Score: " + scoreCount.ToString();
-    //}
-    //private void OnTriggerEnter(Collider other)
-    //{
-    //    if (other.gameObject.CompareTag("PickUp"))
-    //    {
-    //        other.gameObject.SetActive(false);
-    //        scoreCount = scoreCount + 1;
-    //        //SetCountText();
-    //    }
-
-    //}
-    #endregion
-
 }

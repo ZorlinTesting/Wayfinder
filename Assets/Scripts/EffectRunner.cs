@@ -1,7 +1,5 @@
 using System;
-using UnityEditor.PackageManager;
 using UnityEngine;
-public enum PayloadKind { Damage, Heal, Status }
 
 [Serializable]
 public struct PayloadEntry
@@ -18,13 +16,24 @@ public struct PayloadEntry
     static float Pick(float[] a, int rank)
         => (a == null || a.Length == 0) ? 0f : a[Mathf.Clamp(rank, 0, a.Length - 1)];
 }
-
+public enum PayloadKind { Damage, Heal, Status }
 public enum DamageType { Physical, Magical, True, HpChange }
 public struct HitInfo
 {
     public Unit source;        // credit, kill attribution, lifesteal later
     public float amount;       // raw, pre-mitigation
     public DamageType type;
+}
+
+public struct EffectContext
+{
+    public Unit owner;
+    public int team;
+    public Vector3 origin, direction;
+    public Unit targetUnit;
+    public Vector3? hitPoint;
+    public int chainDepth;
+    public int abilityRank;
 }
 
 public static class EffectRunner

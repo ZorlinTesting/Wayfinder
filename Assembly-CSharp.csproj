@@ -59,6 +59,7 @@
     <Compile Include="Assets\Scripts\LinearTargeting.cs" />
     <Compile Include="Assets\Scripts\NpcMover.cs" />
     <Compile Include="Assets\Scripts\Unit.cs" />
+    <Compile Include="Assets\Models\TargetedDefinition.cs" />
     <Compile Include="Assets\Scripts\MoveMarkerFade.cs" />
     <Compile Include="Assets\Scripts\PlayerController.cs" />
     <Compile Include="Assets\Scripts\StatusSystem.cs" />
@@ -85,6 +86,7 @@
     <Compile Include="Assets\Models\ProjectileDefinition.cs" />
     <Compile Include="Assets\Models\AreaDefinition.cs" />
     <Compile Include="Assets\Scripts\CooldownIconView.cs" />
+    <Compile Include="Assets\Scripts\MovementSystem.cs" />
     <Compile Include="Assets\Matthew Guz\Select Character\Scripts\ActivateWithClick.cs" />
     <Compile Include="Assets\Models\UnitAnimationSet.cs" />
     <Compile Include="Assets\Scripts\PickupRotate.cs" />

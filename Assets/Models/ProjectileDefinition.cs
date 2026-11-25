@@ -1,9 +1,9 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "ProjectileDefinition", menuName = "Game/Projectile")]
+[CreateAssetMenu(fileName = "ProjectileDefinition", menuName = "Game/Ability/Projectile")]
 public class ProjectileDefinition : ScriptableObject
 {
-    public ProjectileUnitTarget targetUnit;
+    public AbilityTeamTarget targetUnit;
     public ProjectileCollisionType collisionType;
     public ProjectileTargetType projectileType;
     public float projectileSpeed, projectileRange, projectileWidth, projectileLength;

@@ -1,10 +1,10 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "AreaDefinition", menuName = "Game/AreaOfEffect")]
+[CreateAssetMenu(fileName = "AreaDefinition", menuName = "Game/Ability/AreaOfEffect")]
 
 public class AreaDefinition : ScriptableObject
 {
-    public ProjectileUnitTarget targetUnit;
+    public AbilityTeamTarget targetUnit;
     public float areaRadius, areaDuration, areaAngle, distanceFromCaster, areaMovementSpeed, areaTick, firstTickDelay;
     [Range(0f, 1f)] public float overlapSensitivity;
     public bool followCaster;

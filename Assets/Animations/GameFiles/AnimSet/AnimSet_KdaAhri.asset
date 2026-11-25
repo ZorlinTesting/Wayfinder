@@ -22,7 +22,7 @@ MonoBehaviour:
   - ability: {fileID: 11400000, guid: 6cc44c1a85aa9c345827caa78dc11f55, type: 2}
     cast: {fileID: 1895161281235255609, guid: d2a14a9fd64802841b22db63c6058841, type: 3}
     recover: {fileID: -8434208845330560144, guid: d2a14a9fd64802841b22db63c6058841, type: 3}
-  - ability: {fileID: 11400000, guid: f1d37ddf2ea28f443b8974a49f736c42, type: 2}
+  - ability: {fileID: 11400000, guid: 59a617dd68699fc489b06813d4bb20de, type: 2}
     cast: {fileID: 2020964599050569691, guid: d2a14a9fd64802841b22db63c6058841, type: 3}
     recover: {fileID: 2020964599050569691, guid: d2a14a9fd64802841b22db63c6058841, type: 3}
   fallback:

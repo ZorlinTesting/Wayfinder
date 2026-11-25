@@ -12,30 +12,38 @@ public enum AbilityCastType
 {
     Tap
 }
+public enum AbilityRangeType
+{
+    MoveThenCast,
+    CastToDirection
+}
 public enum ProjectileTargetType
 {
     Skillshot,
     Homing
 }
-public enum ProjectileUnitTarget
+public enum AbilityTeamTarget
 {
     Friend,
-    Enemy
+    Enemy,
+    Both
 }
 public enum ProjectileCollisionType
 {
     Collide,
     Pierce
 }
-[CreateAssetMenu(fileName ="AbilityDefinition", menuName = "Game/Ability", order =1)]
+[CreateAssetMenu(fileName ="AbilityDefinition", menuName = "Game/Ability/Ability", order =1)]
 public class AbilityDefinition : ScriptableObject
 {
     public int abilityCode;
     public AbilityTargetType abilityTargetType = AbilityTargetType.Linear;
     public AbilityCastType abilityCastType = AbilityCastType.Tap;
-    public float windupTime, castTime, recoveryTime, cooldownTime;
+    public AbilityRangeType abilityRangeType = AbilityRangeType.MoveThenCast;
+    public float windupTime, castTime, recoveryTime, cooldownTime, maxCastRange;
     public ProjectileDefinition associatedProjectile;
     public AreaDefinition associatedArea;
+    public TargetedDefinition associatedTargeted;
     public StatusDefinition associatedStatus;
     public float damageValue;
 }

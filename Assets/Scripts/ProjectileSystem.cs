@@ -12,7 +12,7 @@ public class Projectile
     public Unit target;
     public Vector3 lastTargetPoint;
     public GameObject visual;
-    public bool Friendly => def.targetUnit == ProjectileUnitTarget.Friend;
+    //public bool Friendly => def.targetUnit == AbilityTeamTarget.Friend;
     public bool Pierce => def.collisionType == ProjectileCollisionType.Pierce;
     public float Speed => def.projectileSpeed;
     public float Radius => def.projectileWidth * 0.5f;
@@ -105,7 +105,7 @@ public class ProjectileSystem : MonoBehaviour
 
                 bool valid = hitUnit != null && hitUnit.IsTargetable;   // destroyed units compare == null
 
-                if (!TargetRules.IsValid(hitUnit, p.team, p.Friendly)) break;
+                if (!TargetRules.IsValid(hitUnit, p.team, p.def.targetUnit)) break;
                 if (valid)
                 {
                     var ctx = new EffectContext
@@ -168,7 +168,7 @@ public class ProjectileSystem : MonoBehaviour
         if (arrived)
         {
             //if (valid && TargetRules.IsValid(p.target, p.team, p.Friendly)) TargetRules.ApplyHit(p, p.target);  // revalidate team at impact
-            if (valid && TargetRules.IsValid(p.target, p.team, p.Friendly))
+            if (valid && TargetRules.IsValid(p.target, p.team, p.def.targetUnit))
             {
                 var ctx = new EffectContext
                 {
@@ -212,15 +212,6 @@ public class ProjectileSystem : MonoBehaviour
         p.def = def;
         p.target = homing ? target.unit : null;
 
-        //if (def.projectileType == ProjectileTargetType.Homing)
-        //{
-        //    p.dir = target.unit.transform.position.normalized;
-
-        //}
-        //else if (def.projectileType == ProjectileTargetType.Skillshot)
-        //{
-        //    p.dir = flat.normalized;
-        //}
         p.dir = flat.normalized;                       // initial heading; StepHoming re-aims each tick
 
         p.lastTargetPoint = aim;
@@ -257,21 +248,6 @@ public class ProjectileSystem : MonoBehaviour
         }
         return pool;
     }
-
-    //bool IsValidTarget(Projectile p, Unit target)
-    //{
-    //    if (!target.IsTargetable) return false;
-    //    bool same = target.Team == p.team;
-    //    return p.Friendly ? same : !same;     // owner-on-friendly-shots rule still undecided
-    //}
-
-    //bool TryHit(Projectile p, RaycastHit hit)   // skillshot path now reuses the same rule
-    //{
-    //    Unit target = hit.collider.GetComponentInParent<Unit>();
-    //    if (target == null || TargetRules.IsValid(target, p.team, p.Friendly)) return false;
-    //    TargetRules.ApplyHit(p, target);
-    //    return true;
-    //}
 
     static void SortByDistance(RaycastHit[] a, int n)
     {
