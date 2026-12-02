@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 2724075426575435381}
   - component: {fileID: 1272583343104257917}
   - component: {fileID: 3110109114519317820}
+  - component: {fileID: 8622641970020156690}
   m_Layer: 10
   m_Name: Enemy
   m_TagString: Untagged
@@ -76,8 +77,7 @@ MonoBehaviour:
   Status: {fileID: 1272583343104257917}
   loadout:
     slots:
-    - {fileID: 11400000, guid: 1d90b57c1b25fea4489cb062e2a98f71, type: 2}
-    - {fileID: 11400000, guid: b1a6d16b351cb654bb01577c435d5c8b, type: 2}
+    - {fileID: 11400000, guid: 214e67db499540c48baf85a37c3367d9, type: 2}
   _actionState: 0
   IsTargetable: 1
   spawnDuration: 3
@@ -145,6 +145,23 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
+--- !u!114 &8622641970020156690
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6878304295374012012}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd4670c36b664f5409035dd30ce15a4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LoadoutBootstrapper
+  unit: {fileID: 8957778421030679778}
+  entries:
+  - input: {fileID: -667199045537674887, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    ability: {fileID: 11400000, guid: 214e67db499540c48baf85a37c3367d9, type: 2}
+    defaultCastMode: 1
 --- !u!1 &8766708631614760988
 GameObject:
   m_ObjectHideFlags: 0

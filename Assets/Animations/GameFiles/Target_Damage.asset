@@ -10,13 +10,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d40f586874d34f843b67a949c803ffbc, type: 3}
-  m_Name: TargetedDefinition
+  m_Name: Target_Damage
   m_EditorClassIdentifier: Assembly-CSharp::TargetedDefinition
-  targetUnit: 0
+  targetUnit: 1
   onHit:
-  - kind: 1
+  - kind: 0
     valuePerRank:
-    - 10
+    - 1
     durationPerRank: []
     damageType: 0
     status: {fileID: 0}

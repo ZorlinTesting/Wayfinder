@@ -50,14 +50,11 @@ public class UnitStatus : MonoBehaviour
     {
         unit = GetComponent<Unit>();                  // cache once
 
-        if (statusSystem == null)
-        {
-            Debug.Log($"[UnitStatus] StatusSystem not attached for {unit.name}");
-        }
-        else
+        if (statusSystem != null)
         {
             statusSystem.Register(this);
         }
+
         MaxHealth = unit.def.baseHealth;
         _health = MaxHealth;
         Armor = unit.def.baseArmor;

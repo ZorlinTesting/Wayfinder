@@ -61,7 +61,6 @@
     <Compile Include="Assets\Scripts\Unit.cs" />
     <Compile Include="Assets\Models\TargetedDefinition.cs" />
     <Compile Include="Assets\Scripts\MoveMarkerFade.cs" />
-    <Compile Include="Assets\Scripts\PlayerController.cs" />
     <Compile Include="Assets\Scripts\StatusSystem.cs" />
     <Compile Include="Assets\TutorialInfo\Readme.cs" />
     <Compile Include="Assets\Models\StatusDefinition.cs" />
@@ -83,6 +82,7 @@
     <Compile Include="Assets\Scripts\TargetRules.cs" />
     <Compile Include="Assets\Scripts\ProjectileController.cs" />
     <Compile Include="Assets\Scripts\HealthBarView.cs" />
+    <Compile Include="Assets\Scripts\UnitController.cs" />
     <Compile Include="Assets\Models\ProjectileDefinition.cs" />
     <Compile Include="Assets\Models\AreaDefinition.cs" />
     <Compile Include="Assets\Scripts\CooldownIconView.cs" />

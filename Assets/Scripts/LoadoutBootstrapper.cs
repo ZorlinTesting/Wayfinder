@@ -4,16 +4,16 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 
-public class PlayerLoadoutBootstrapper : MonoBehaviour
+public class LoadoutBootstrapper : MonoBehaviour
 {
-    [SerializeField] Unit playerUnit;
+    [SerializeField] Unit unit;
 
     public AbilityBinding[] entries;
     void Start()
     {
         for (int i = 0; i < entries.Length; i++)
         {
-            playerUnit.Loadout.Set(i, entries[i].ability);
+            unit.Loadout.Set(i, entries[i].ability);
         }
     }
 }

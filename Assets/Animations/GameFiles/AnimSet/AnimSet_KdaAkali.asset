@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: AnimSet_KdaAkali
   m_EditorClassIdentifier: Assembly-CSharp::UnitAnimationSet
   entries:
-  - ability: {fileID: 11400000, guid: 1d90b57c1b25fea4489cb062e2a98f71, type: 2}
+  - ability: {fileID: 11400000, guid: 214e67db499540c48baf85a37c3367d9, type: 2}
     cast: {fileID: 4716827824019663973, guid: d2a14a9fd64802841b22db63c6058841, type: 3}
     recover: {fileID: 5429285715926372670, guid: d2a14a9fd64802841b22db63c6058841, type: 3}
   - ability: {fileID: 11400000, guid: b1a6d16b351cb654bb01577c435d5c8b, type: 2}

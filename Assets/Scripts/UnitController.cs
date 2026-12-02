@@ -25,12 +25,12 @@ public enum CastMode { ShowIndicator, QuickCast }
 // TODO: MoveToCast to index 2; Adjust AnimatorControllers accordingly.
 public enum UAState { Idle, Moving, PreCasting, CastingStart, CastingRecovery, Dead, Spawn, MoveToCast }
 
-public class PlayerController : MonoBehaviour
+public class UnitController : MonoBehaviour
 {
-    private Unit playerUnit;
+    [SerializeField] private Unit selectedUnit; // defaults to Player
     private Camera m_Camera;
 
-    [SerializeField] private UnitDefinition unitDef;
+    //[SerializeField] private UnitDefinition unitDef;
     [SerializeField] private ProjectileSystem projectileSystem;
     [SerializeField] private CastingSystem castingSystem;
     [SerializeField] private MovementSystem movementSystem;
@@ -41,7 +41,10 @@ public class PlayerController : MonoBehaviour
 
     [SerializeField] private GameObject moveClickPrefab;
     [SerializeField] private GameObject linearTargetPrefab;
-    [SerializeField] private float markerClickSec = 0.2f;
+    [SerializeField] private GameObject unitCirclePrefab;
+    [SerializeField] private float groundOffset = -0.5f;
+    private GameObject unitCircle;
+    [SerializeField] private float markerClickSec = 0.35f;
 
     private InputAction moveAction;
     private InputAction stopAction;
@@ -56,11 +59,15 @@ public class PlayerController : MonoBehaviour
         commitAction = InputSystem.actions.FindAction("CommitCommand");
         CreateClickPool();
 
-        playerUnit = gameObject.GetComponent<Unit>();
-        playerUnit.def = unitDef;
+        unitCircle = Instantiate(unitCirclePrefab);
+        if (selectedUnit != null) UpdateSelection(selectedUnit);
+
+        //playerUnit = gameObject.GetComponent<Unit>();
+        //playerUnit.def = unitDef;
     }
 
     [SerializeField] CastMode[] slotModes;   // runtime state, one per slot
+    [SerializeField] InputActionReference[] inputActionSlots;   // non-runtime state, one per slot
 
     void OnEnable()
     {
@@ -68,28 +75,32 @@ public class PlayerController : MonoBehaviour
         stopAction.performed += OnStopCommand;
         commitAction.performed += OnCommitCommand;
 
-        var bootstrapper = GetComponent<PlayerLoadoutBootstrapper>();
-        var slotBindings = bootstrapper.entries;
+        //var bootstrapper = GetComponent<LoadoutBootstrapper>();
+        //var slotBindings = bootstrapper.entries;
 
-        if (slotModes == null || slotModes.Length != slotBindings.Length)
-        {
-            slotModes = new CastMode[slotBindings.Length];
-            for (int i = 0; i < slotModes.Length; i++)
-                slotModes[i] = slotBindings[i].defaultCastMode;
-        }
-        for (int i = 0; i < slotBindings.Length; i++)
+        //if (slotModes == null || slotModes.Length != slotBindings.Length)
+        //{
+        //    slotModes = new CastMode[slotBindings.Length];
+        //    for (int i = 0; i < slotModes.Length; i++)
+        //        slotModes[i] = slotBindings[i].defaultCastMode;
+        //}
+        //for (int i = 0; i < slotBindings.Length; i++)
+        for (int i = 0; i < inputActionSlots.Length; i++)
         {
             int slot = i;                                   // capture the index, not the ability
-            CastMode mode = slotBindings[i].defaultCastMode;
-            InputAction action = slotBindings[i].input.action;
+            //CastMode mode = slotBindings[i].defaultCastMode;
+            //InputAction action = slotBindings[i].input.action;
+            InputAction action = inputActionSlots[i].action;
 
             Action<InputAction.CallbackContext> handler = _ =>
             {
-                AbilityDefinition ability = playerUnit.Loadout.Get(slot);   // resolved at press time
+                if (selectedUnit == null) return;
+
+                AbilityDefinition ability = selectedUnit.Loadout.Get(slot);   // resolved at press time
                 if (ability == null) return;
 
                 if (slotModes[slot] == CastMode.ShowIndicator) ShowIndicator(ability);
-                else castingSystem.TryCast(ability, playerUnit);
+                else castingSystem.TryCast(ability, selectedUnit);
             };
 
             action.performed += handler;
@@ -119,11 +130,11 @@ public class PlayerController : MonoBehaviour
     {
         if (isTargeting) return;
         // TODO: targeting display should only be available if the spell is castable (not on cooldown)
-        if (playerUnit.ActionState == UAState.PreCasting) return;
+        if (selectedUnit.ActionState == UAState.PreCasting) return;
 
         activeIndicator = linearTargetPool.Get().GetComponent<LinearTargeting>();
         ProjectileDefinition p = ability.associatedProjectile;
-        activeIndicator.Initialize(transform, playerUnit, p.projectileRange, p.projectileWidth, 0, p.collisionType);
+        activeIndicator.Initialize(transform, selectedUnit, p.projectileRange, p.projectileWidth, 0, p.collisionType);
 
         isTargeting = true;
         aimedAbility = ability;
@@ -154,10 +165,37 @@ public class PlayerController : MonoBehaviour
 
         if (isTargeting)
         {
-            castingSystem.TryCast(aimedAbility, playerUnit);
+            if (selectedUnit == null) return;
+            castingSystem.TryCast(aimedAbility, caster: selectedUnit);
             isTargeting = false;
             ReleaseIndicator();
         }
+        else
+        {
+            selectedUnit = SelectUnit();
+            if (selectedUnit != null) UpdateSelection(selectedUnit);
+            else unitCircle.SetActive(false);
+        }
+    }
+    private Unit SelectUnit()
+    {
+        Pointer pointer = Pointer.current;
+        if (pointer == null) return null;
+
+        Ray ray = m_Camera.ScreenPointToRay(pointer.position.ReadValue());
+        //if (Physics.Raycast(ray, out RaycastHit hit, 200f, groundMask))
+        if (Physics.Raycast(ray, out RaycastHit hit))
+        {
+            return hit.collider.GetComponentInParent<Unit>();
+        }
+        else { return null; }
+    }
+    private void UpdateSelection(Unit picked)
+    {
+        unitCircle.SetActive(true);
+        unitCircle.transform.SetParent(picked.transform, false);
+        unitCircle.transform.localPosition = new Vector3(0f, groundOffset, 0f);
+        unitCircle.transform.localRotation = Quaternion.identity;
     }
     private void OnMoveCommand(InputAction.CallbackContext context)
     {
@@ -166,6 +204,7 @@ public class PlayerController : MonoBehaviour
 
         Pointer pointer = Pointer.current;
         if (pointer == null) return;
+        if (selectedUnit == null) return;
 
         Ray ray = m_Camera.ScreenPointToRay(pointer.position.ReadValue());
         if (Physics.Raycast(ray, out RaycastHit hit))
@@ -173,12 +212,12 @@ public class PlayerController : MonoBehaviour
             GameObject marker = moveClickPool.Get();
             StartCoroutine(ShowMarker(marker, hit));
 
-            if (playerUnit.ActionState == UAState.PreCasting || playerUnit.ActionState == UAState.MoveToCast)
+            if (selectedUnit.ActionState == UAState.PreCasting || selectedUnit.ActionState == UAState.MoveToCast)
             {
                 castingSystem.CancelCast();
             }
-            movementSystem.MoveTowards(playerUnit, hit.point);
-            playerUnit.ActionState = UAState.Moving;
+            movementSystem.MoveTowards(selectedUnit, hit.point);
+            selectedUnit.ActionState = UAState.Moving;
         }
     }
 
@@ -192,17 +231,19 @@ public class PlayerController : MonoBehaviour
     }
     private void OnStopCommand(InputAction.CallbackContext context)
     {
-        switch (playerUnit.ActionState)
+        if (selectedUnit == null) return;
+
+        switch (selectedUnit.ActionState)
         {
             case UAState.Moving:
                 //if (playerUnit.NavAgent.hasPath) { playerUnit.NavAgent.ResetPath(); }
-                movementSystem.Stop(playerUnit);
+                movementSystem.Stop(selectedUnit);
                 break;
             case UAState.PreCasting:
                 castingSystem.CancelCast();
                 break;
             case UAState.MoveToCast:
-                movementSystem.Stop(playerUnit);
+                movementSystem.Stop(selectedUnit);
                 castingSystem.CancelCast();
                 break;
         }

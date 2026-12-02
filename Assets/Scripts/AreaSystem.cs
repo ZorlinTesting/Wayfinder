@@ -100,9 +100,16 @@ public class AreaSystem : MonoBehaviour
         bool unitTargeted = target.unit != null;
         Vector3 aim = unitTargeted ? target.unit.transform.position : target.point;
         Vector3 origin = owner.transform.position;
+
+        // 02/12: changed to resolve issue of area cast when cursor over player unit
+        //Vector3 flat = new(aim.x - origin.x, 0f, aim.z - origin.z);
+        //if (flat.sqrMagnitude < 1e-6f) return;  
+        //Vector3 dir = flat.normalized;
+
         Vector3 flat = new(aim.x - origin.x, 0f, aim.z - origin.z);
-        if (flat.sqrMagnitude < 1e-6f) return;
-        Vector3 dir = flat.normalized;
+        Vector3 dir = flat.sqrMagnitude < 1e-6f
+            ? new Vector3(owner.transform.forward.x, 0f, owner.transform.forward.z).normalized
+            : flat.normalized;
 
         var a = areaPool.Get();
         a.def = def;

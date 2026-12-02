@@ -18,4 +18,4 @@ MonoBehaviour:
   baseHealth: 10
   baseArmor: 0
   baseMagicResist: 1
-  baseMoveSpeed: 6
+  baseMoveSpeed: 5
