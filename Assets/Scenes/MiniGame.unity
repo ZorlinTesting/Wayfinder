@@ -589,6 +589,7 @@ GameObject:
   - component: {fileID: 462705578}
   - component: {fileID: 462705579}
   - component: {fileID: 462705580}
+  - component: {fileID: 462705581}
   m_Layer: 0
   m_Name: SystemsGO
   m_TagString: Untagged
@@ -731,6 +732,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8aebd189d12adba4f8e10df1910bff5c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
+  canSelectUnit: 1
   selectedUnit: {fileID: 1641414077}
   projectileSystem: {fileID: 462705574}
   castingSystem: {fileID: 462705573}
@@ -746,6 +748,21 @@ MonoBehaviour:
   - {fileID: -7907133056719533444, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   - {fileID: 5623340034407783381, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   - {fileID: 9160200023799732728, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+--- !u!114 &462705581
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 462705571}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 402551affae18cb499345bc695a23677, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  unit: {fileID: 0}
+  casting: {fileID: 0}
+  movement: {fileID: 0}
 --- !u!1 &818158990
 GameObject:
   m_ObjectHideFlags: 0
@@ -1038,12 +1055,14 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 961739749}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2186ba0f0df7b5444b57a8c25cc95f6c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  player: {fileID: 1641414068}
+  unitController: {fileID: 462705580}
+  keybind: {fileID: -6743389087828701840, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  followTarget: 1
 --- !u!1 &1169538543
 GameObject:
   m_ObjectHideFlags: 0

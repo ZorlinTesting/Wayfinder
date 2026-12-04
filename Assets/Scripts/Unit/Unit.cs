@@ -63,8 +63,10 @@ public class Unit : MonoBehaviour
         }
     }
 
+    void OnEnable() => UnitRegistry.Instance.Register(this);
+    void OnDisable() => UnitRegistry.Instance.Unregister(this);
 
-    #region: Unit states
+    #region Unit states
     public event Action Interrupted;                       // hard CC landed mid-cast
     bool IsCasting => ActionState == UAState.PreCasting
                || ActionState == UAState.CastingStart
@@ -123,5 +125,48 @@ public class Unit : MonoBehaviour
     }
 
     #endregion
+
+    #region Anchor
+    public bool HasAnchor { get; private set; }
+    public Vector3 CurrentAnchor { get; private set; }
+    public event System.Action<Vector3> OnAnchorChanged;
+
+    /// Also the entry point for a scene marker / spawner override (call before Start).
+    public void SetAnchor(Vector3 p) { CurrentAnchor = p; HasAnchor = true; OnAnchorChanged?.Invoke(p); }
+
+    void InitAnchor()   // call from Start / your spawn flow
+    {
+        if (HasAnchor) return;   // an override was already applied
+        if (def.brainProfile != null && def.brainProfile.anchorMode == AnchorMode.SpawnPosition)
+            SetAnchor(transform.position);
+    }
+    #endregion
 }
 
+public interface IUnitQuery
+{
+    /// Clears `buffer`, then fills it with units within `radius` (ground distance) of `center`.
+    void GetUnitsInRadius(Vector3 center, float radius, List<Unit> buffer);
+}
+
+/// Linear scan, fine for the ~10 unit demo cap. Replace behind IUnitQuery with a spatial grid when scaling.
+public class UnitRegistry : IUnitQuery
+{
+    public static readonly UnitRegistry Instance = new();
+    readonly List<Unit> units = new();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() => Instance.units.Clear();   // safe with domain reload disabled
+
+    public void Register(Unit u) { if (!units.Contains(u)) units.Add(u); }
+    public void Unregister(Unit u) => units.Remove(u);
+
+    public void GetUnitsInRadius(Vector3 center, float radius, List<Unit> buffer)
+    {
+        buffer.Clear();
+        float r2 = radius * radius;
+        for (int i = 0; i < units.Count; i++)
+            if (DistanceUtil.GroundSqrDistance(center, units[i].transform.position) <= r2)
+                buffer.Add(units[i]);
+    }
+}

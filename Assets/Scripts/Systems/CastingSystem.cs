@@ -17,6 +17,16 @@ public struct CastTarget
     public Vector3 point;
     public Unit unit;
 }
+
+public class CastOp
+{
+    public Unit Caster;
+    public ActionStatus Status = ActionStatus.Running;
+    public FailReason Reason;
+    public Coroutine Routine;
+    public void End(ActionStatus s, FailReason r = FailReason.None)
+    { if (Status == ActionStatus.Running) { Status = s; Reason = r; } }   // first outcome wins
+}
 public class CastingSystem : MonoBehaviour
 {
     [SerializeField] private ProjectileSystem projectileSystem;
@@ -31,6 +41,7 @@ public class CastingSystem : MonoBehaviour
     {
         m_Camera = Camera.main;
     }
+#if changed_20261203
     public void TryCast(AbilityDefinition ability, Unit caster)
     {
         if (!caster.CanCast) return;
@@ -75,7 +86,51 @@ public class CastingSystem : MonoBehaviour
             castReference = (caster, castRoutine);
         }
     }
-    IEnumerator ApproachThenCast(AbilityDefinition ability, Unit caster, CastTarget target)
+#endif
+    // Core: no input coupling. The AI calls this directly.
+    public CastOp TryCast(AbilityDefinition ability, Unit caster, CastTarget target)
+    {
+        var op = new CastOp { Caster = caster };
+        if (!caster.CanCast) { op.End(ActionStatus.Failed, FailReason.CannotCast); return op; }
+
+        int slot = caster.Loadout.IndexOf(ability);
+        if (slot < 0 || !caster.Loadout.IsReady(slot)) { op.End(ActionStatus.Failed, FailReason.NotReady); return op; }
+
+        switch (TargetRules.Validate(ability, caster, target))
+        {
+            case CastCheck.Ok:
+                op.Routine = StartCoroutine(CastRoutine(ability, caster, target, op)); break;
+            case CastCheck.OutOfRange when ability.abilityRangeType == AbilityRangeType.MoveThenCast:
+                op.Routine = StartCoroutine(ApproachThenCast(ability, caster, target, op)); break;
+            case CastCheck.OutOfRange: op.End(ActionStatus.Failed, FailReason.OutOfRange); break;
+            case CastCheck.InvalidTarget: op.End(ActionStatus.Failed, FailReason.InvalidTarget); break;
+            default: op.End(ActionStatus.Failed, FailReason.Misconfigured); break;
+        }
+        return op;
+    }
+
+    // Player wrapper: same behavior as before.
+    public void TryCast(AbilityDefinition ability, Unit caster)
+    {
+        Pointer pointer = Pointer.current;
+        if (pointer == null) return;
+        Ray ray = m_Camera.ScreenPointToRay(pointer.position.ReadValue());
+        if (!Physics.Raycast(ray, out RaycastHit hit)) return;
+
+        var op = TryCast(ability, caster, new CastTarget { point = hit.point, unit = hit.collider.GetComponentInParent<Unit>() });
+        if (op.Routine != null) { castRoutine = op.Routine; castReference = (caster, op.Routine); }
+        else Debug.Log($"Cast failed: {op.Reason}");
+    }
+
+    public void Cancel(CastOp op)
+    {
+        if (op.Status != ActionStatus.Running) return;
+        if (op.Routine != null) StopCoroutine(op.Routine);
+        op.End(ActionStatus.Interrupted);
+        ExitCast(op.Caster);
+    }
+
+    IEnumerator ApproachThenCast(AbilityDefinition ability, Unit caster, CastTarget target, CastOp op)
     {
         var need = TargetRules.Resolve(ability);
 
@@ -85,19 +140,22 @@ public class CastingSystem : MonoBehaviour
             var check = TargetRules.Validate(ability, caster, target);
 
             if (check == CastCheck.Ok) break;                       // in range: go cast
-            if (check != CastCheck.OutOfRange) yield break;         // died, untargetable, etc.
+            //if (check != CastCheck.OutOfRange) yield break;         // died, untargetable, etc.
+            if (check != CastCheck.OutOfRange) { op.End(ActionStatus.Failed, FailReason.InvalidTarget); yield break; }
 
             Vector3 dest = need == TargetNeed.Unit ? target.unit.transform.position : target.point;
             movementSystem.MoveTowards(caster, dest, ability.maxCastRange * 0.9f);
             caster.ActionState = UAState.MoveToCast;
             yield return null;
-            if (!caster.CanCast) yield break;                       // stunned, new order issued, etc.
+            //if (!caster.CanCast) yield break;                       
+            // stunned, new order issued, etc.
+            if (!caster.CanCast) { op.End(ActionStatus.Interrupted); yield break; }
         }
 
         movementSystem.Stop(caster);
-        yield return CastRoutine(ability, caster, target);
+        yield return CastRoutine(ability, caster, target, op);
     }
-    private IEnumerator CastRoutine(AbilityDefinition ability, Unit caster, CastTarget target)
+    private IEnumerator CastRoutine(AbilityDefinition ability, Unit caster, CastTarget target, CastOp op)
     {
 
         caster.ActionState = UAState.PreCasting;
@@ -118,6 +176,7 @@ public class CastingSystem : MonoBehaviour
         {
             //caster.ExitCast();
             ExitCast(caster);   // fizzle: no projectile, no cooldown spent
+            op.End(ActionStatus.Failed, FailReason.InvalidTarget);
             yield break;
         }
 
@@ -142,7 +201,7 @@ public class CastingSystem : MonoBehaviour
         yield return new WaitForSeconds(ability.recoveryTime);
 
         ExitCast(caster);
-        //caster.ExitCast();
+        op.End(ActionStatus.Success);
     }
 
     public static void ExitCast(Unit caster)

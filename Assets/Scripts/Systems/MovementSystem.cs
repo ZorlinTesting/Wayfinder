@@ -1,5 +1,6 @@
-using UnityEngine;
 using System.Collections;
+using UnityEngine;
+using UnityEngine.AI;
 
 public class MovementSystem : MonoBehaviour
 {
@@ -22,5 +23,12 @@ public class MovementSystem : MonoBehaviour
         agent.isStopped = true;
         agent.ResetPath();
         agent.stoppingDistance = defaultStoppingDistance;   // restore for ordinary moves
+    }
+    public ActionStatus MoveStatus(Unit unit)
+    {
+        var a = unit.NavAgent;
+        if (a.pathPending) return ActionStatus.Running;
+        if (a.pathStatus == NavMeshPathStatus.PathInvalid) return ActionStatus.Failed;
+        return a.remainingDistance <= a.stoppingDistance + 0.1f ? ActionStatus.Success : ActionStatus.Running;
     }
 }

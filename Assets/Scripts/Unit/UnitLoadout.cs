@@ -49,35 +49,4 @@ public class Loadout
         OnCooldownStarted?.Invoke(i, readyAt[i], seconds);
     }
 
-
-
-    //public readonly Dictionary<AbilityDefinition, float> readyAt = new();   // runtime state, separate from definitions
-
-    //public List<Cooldown> cooldowns = new();
-
-    //[Serializable]
-    //public class Cooldown
-    //{
-    //    public AbilityDefinition abilityName;
-    //    public float readyAt;
-    //    private float _remainingTime;
-    //    public float RemainingTime
-    //    {
-    //        get => _remainingTime;
-    //        set
-    //        {
-    //            if (_remainingTime != value)
-    //            {
-    //                _remainingTime = value;
-    //                OnCooldownUpdated?.Invoke(value, abilityName.cooldownTime);
-    //            }
-    //        }
-    //    }
-    //    public Action<float, float> OnCooldownUpdated;
-
-    //    void Update()
-    //    {
-    //        RemainingTime = readyAt - Time.time;
-    //    }
-    //}
 }

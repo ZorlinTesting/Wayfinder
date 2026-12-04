@@ -27,7 +27,9 @@ public enum UAState { Idle, Moving, PreCasting, CastingStart, CastingRecovery, D
 
 public class UnitController : MonoBehaviour
 {
+    [SerializeField] private bool canSelectUnit = true;
     [SerializeField] private Unit selectedUnit; // defaults to Player
+    public Unit SelectedUnit => selectedUnit;
     private Camera m_Camera;
 
     //[SerializeField] private UnitDefinition unitDef;
@@ -172,6 +174,7 @@ public class UnitController : MonoBehaviour
         }
         else
         {
+            if (!canSelectUnit) return;
             selectedUnit = SelectUnit();
             if (selectedUnit != null) UpdateSelection(selectedUnit);
             else unitCircle.SetActive(false);
