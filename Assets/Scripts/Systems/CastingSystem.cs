@@ -4,6 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq.Expressions;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.InputSystem;
@@ -99,8 +100,12 @@ public class CastingSystem : MonoBehaviour
         switch (TargetRules.Validate(ability, caster, target))
         {
             case CastCheck.Ok:
+                if (!CheckRequirements(ability, caster, target.unit)) { op.End(ActionStatus.Failed, FailReason.RequirementsNotMet); return op; }
+                PayCosts(ability, caster);
                 op.Routine = StartCoroutine(CastRoutine(ability, caster, target, op)); break;
             case CastCheck.OutOfRange when ability.abilityRangeType == AbilityRangeType.MoveThenCast:
+                if (!CheckRequirements(ability, caster, target.unit)) { op.End(ActionStatus.Failed, FailReason.RequirementsNotMet); return op; }
+
                 op.Routine = StartCoroutine(ApproachThenCast(ability, caster, target, op)); break;
             case CastCheck.OutOfRange: op.End(ActionStatus.Failed, FailReason.OutOfRange); break;
             case CastCheck.InvalidTarget: op.End(ActionStatus.Failed, FailReason.InvalidTarget); break;
@@ -153,6 +158,7 @@ public class CastingSystem : MonoBehaviour
         }
 
         movementSystem.Stop(caster);
+        PayCosts(ability, caster);
         yield return CastRoutine(ability, caster, target, op);
     }
     private IEnumerator CastRoutine(AbilityDefinition ability, Unit caster, CastTarget target, CastOp op)
@@ -193,6 +199,9 @@ public class CastingSystem : MonoBehaviour
             case AbilityTargetType.Flash:
                 BlinkUnit(ability, caster, target);
                 break;
+            case AbilityTargetType.Targeted:
+                ApplyTargeted(ability, caster, target);
+                break;
         }
         //caster.readyAt[ability] = Time.time + ability.cooldownTime;
         caster.Loadout.StartCooldown(ability);
@@ -203,7 +212,24 @@ public class CastingSystem : MonoBehaviour
         ExitCast(caster);
         op.End(ActionStatus.Success);
     }
+    private bool CheckRequirements(AbilityDefinition ability, Unit caster, Unit target)
+        => CastRules.AllMet(ability, caster, target);
 
+    private void PayCosts(AbilityDefinition ability, Unit caster)
+    {
+        if (ability.castRequirements == null) return;
+        foreach (var req in ability.castRequirements)
+        {
+            switch (req.reqType)
+            {
+                case RequirementType.healthCost:
+                    caster.Status.ApplyDamage(new HitInfo
+                    { source = caster, amount = req.health, type = DamageType.HpChange });
+                    break;
+                    // TODO(mana): case RequirementType.manaCost: caster.Status.Mana -= req.mana; break;
+            }
+        }
+    }
     public static void ExitCast(Unit caster)
     {
         caster.NavAgent.isStopped = false;
@@ -217,6 +243,24 @@ public class CastingSystem : MonoBehaviour
     private void SpawnArea(AbilityDefinition ability, Unit caster, CastTarget target)
     {
         areaSystem.Spawn(ability, caster, target);
+    }
+    private void ApplyTargeted(AbilityDefinition ability, Unit caster, CastTarget target)
+    {
+        var p = ability.associatedTargeted;
+        //if (valid && TargetRules.IsValid(p.target, p.team, p.Friendly)) TargetRules.ApplyHit(p, p.target);  // revalidate team at impact
+        if (TargetRules.IsValid(target.unit, caster.Team, ability.associatedTargeted.targetUnit))
+        {
+            var ctx = new EffectContext
+            {
+                owner = caster,
+                targetUnit = target.unit,
+                chainDepth = 0,
+
+                // TODO: update level → rank logic
+                abilityRank = caster.Status.Level
+            };
+            EffectRunner.ApplyAll(ability.associatedTargeted.onHit, ctx);
+        }
     }
 
     // temporary test

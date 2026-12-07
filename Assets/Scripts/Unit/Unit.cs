@@ -17,6 +17,7 @@ public class Unit : MonoBehaviour
     public CapsuleCollider Collider { get; private set; }
     [Tooltip("Runtime mirror of equipped abilities. Written only by Loadout.Set (bootstrapper at Start). " +
          "Inspector edits do NOT reach the animator.")]
+    public UnitBrain Brain { get; set; }
     [SerializeField] Loadout loadout = new();
     public Loadout Loadout => loadout;
     public float Radius => def.unitRadius;
@@ -32,6 +33,7 @@ public class Unit : MonoBehaviour
         set
         {
             if (_actionState == value) return; // Prevent redundant triggers
+            if (_actionState == UAState.Dead && value != UAState.Spawn) return; // Prevent transition from death unless respawn
             _actionState = value;
             OnStateChanged?.Invoke(_actionState);
         }
@@ -85,7 +87,8 @@ public class Unit : MonoBehaviour
         // edge-triggered: only things that are events, not states
         if ((added & (EffectFlag.Stunned)) != 0)
             Interrupt();
-
+        if ((removed & (EffectFlag.Stunned)) != 0)
+            Recover();
         // state-derived: safe whatever combination changed
         RefreshMovement();
     }
@@ -97,6 +100,10 @@ public class Unit : MonoBehaviour
     public void Interrupt()
     {
         NavAgent.velocity = Vector3.zero;
+        ActionState = NavAgent.hasPath == true ? UAState.Moving : UAState.Stunned;
+    }
+    public void Recover()
+    {
         ActionState = NavAgent.hasPath == true ? UAState.Moving : UAState.Idle;
     }
 
@@ -106,8 +113,12 @@ public class Unit : MonoBehaviour
     {
         //gameObject.SetActive(false);
         //IsAlive = false;
+        NavAgent.velocity = Vector3.zero;
+        NavAgent.isStopped = true;
+        NavAgent.ResetPath();
         ActionState = UAState.Dead;
         Collider.enabled = false;
+        if (Brain != null) Brain.Dies();
     }
     [SerializeField] private float spawnDuration = 3.0f;
 

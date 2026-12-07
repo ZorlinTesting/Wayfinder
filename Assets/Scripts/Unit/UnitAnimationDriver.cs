@@ -36,6 +36,10 @@ public class UnitAnimationDriver : MonoBehaviour
         {
             anim.CrossFadeInFixedTime("Locomotion", 0.1f);
         }
+        else if (state == UAState.Stunned)
+        {
+            anim.CrossFadeInFixedTime("Stunned", 0.1f);
+        }
         else
         {
             anim.SetInteger(StateHash, (int)state);

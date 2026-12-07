@@ -82,6 +82,7 @@
     <Compile Include="Assets\Scripts\Systems\ProjectileController.cs" />
     <Compile Include="Assets\Scripts\Scriptables\BrainProfile.cs" />
     <Compile Include="Assets\Scripts\Scriptables\AbilityDefinition.cs" />
+    <Compile Include="Assets\Scripts\Systems\CastRules.cs" />
     <Compile Include="Assets\Scripts\Unit\Unit.cs" />
     <Compile Include="Assets\Scripts\Systems\StatusSystem.cs" />
     <Compile Include="Assets\Scripts\Unit\UnitBrain.cs" />

@@ -9,28 +9,44 @@ public class CooldownIconView : MonoBehaviour
     [SerializeField] private Image foreground;
     [SerializeField] private Image background;
     Loadout loadout; int slot;
-
+    Unit owner; bool castable = true;
+    private Color unavailableTint = new Color(0.4f, 0.4f, 0.4f, 1f);
     void OnDestroy() => Unbind();
 
-    public void Bind(Loadout l, int s)
+    public void Bind(Loadout l, int s, Unit u, Color tint)
     {
         Unbind();
-        loadout = l; slot = s;
+        loadout = l; slot = s; owner = u; unavailableTint = tint;
         loadout.OnCooldownStarted += OnStarted;
         loadout.OnSlotChanged += OnSlotChanged;
+        owner.Status.OnCastStateDirty += RefreshCastable;
         enabled = loadout.Remaining(slot) > 0f;        // pick up the current state
         foreground.fillAmount = 0f;
+        RefreshCastable();
     }
     public void Unbind()
     {
         if (loadout == null) return;
         loadout.OnCooldownStarted -= OnStarted;
         loadout.OnSlotChanged -= OnSlotChanged;
+        if (owner != null) owner.Status.OnCastStateDirty -= RefreshCastable;
         loadout = null;
     }
     void OnStarted(int s, float readyAt, float dur) { if (s == slot) enabled = true; }
-    void OnSlotChanged(int s, AbilityDefinition a) { if (s == slot) { foreground.fillAmount = 0f; enabled = false; } }
-
+    void OnSlotChanged(int s, AbilityDefinition a)
+    {
+        if (s != slot) return;
+        foreground.fillAmount = 0f; enabled = false;
+        RefreshCastable();
+    }
+    void RefreshCastable()
+    {
+        var ability = loadout.Get(slot);
+        bool now = ability == null || (owner.CanCast && CastRules.CasterSideMet(ability, owner));
+        if (now == castable && background.color != default) return;   // skip redundant Image writes
+        castable = now;
+        background.color = now ? Color.white : unavailableTint;
+    }
     void Update()   // runs only while a cooldown is active
     {
         float dur = loadout.Duration(slot), rem = loadout.Remaining(slot);

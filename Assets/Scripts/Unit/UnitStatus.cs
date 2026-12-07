@@ -27,6 +27,7 @@ public class UnitStatus : MonoBehaviour
             {
                 _health = value;
                 OnHealthChanged?.Invoke(value, MaxHealth);
+                OnCastStateDirty?.Invoke();
             }
         }
     }
@@ -44,7 +45,7 @@ public class UnitStatus : MonoBehaviour
     public event Action<EffectFlag, EffectFlag> OnFlagsChanged;   // (added, removed)
 
     public event Action<float, float> OnHealthChanged;
-
+    public event Action OnCastStateDirty;   // health / flags (later: mana, max values) changed
 
     void Awake()
     {
@@ -63,13 +64,17 @@ public class UnitStatus : MonoBehaviour
         OnFlagsChanged += unit.HandleFlags;
         OnDied += unit.UnitDies;
         OnSpawn += unit.UnitSpawn;
+        OnFlagsChanged += RaiseCastDirty;
+
     }
     void OnDestroy()
     {
         OnFlagsChanged -= unit.HandleFlags;
         OnDied -= unit.UnitDies;
         OnSpawn -= unit.UnitSpawn;
+        OnFlagsChanged -= RaiseCastDirty;
     }
+    void RaiseCastDirty(EffectFlag added, EffectFlag removed) => OnCastStateDirty?.Invoke();
 
     #region public methods
     public void SetStatusSystem(StatusSystem system)
@@ -92,6 +97,7 @@ public class UnitStatus : MonoBehaviour
         if (Health <= 0f)
         {
             IsDead = true;
+            OnCastStateDirty?.Invoke();
             OnDied?.Invoke(hit.source);
             Debug.Log($"UNIT IS DEAD");
 
@@ -144,7 +150,6 @@ public class UnitStatus : MonoBehaviour
         });
         Recompute();
     }
-
     public void Recompute()
     {
         // Recompute: track the multiplier change

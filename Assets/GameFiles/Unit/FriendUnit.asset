@@ -19,3 +19,4 @@ MonoBehaviour:
   baseArmor: 0
   baseMagicResist: 1
   baseMoveSpeed: 5
+  brainProfile: {fileID: 11400000, guid: 9761b869fe842d74e8b83d813165906d, type: 2}

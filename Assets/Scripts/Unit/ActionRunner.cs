@@ -9,7 +9,7 @@ public struct ActionRequest
     public float Duration;   // Idle
 }
 public enum ActionStatus { Running, Success, Failed, Interrupted }
-public enum FailReason { None, CannotCast, NotReady, InvalidTarget, OutOfRange, Misconfigured, PathInvalid }  // + PathInvalid
+public enum FailReason { None, CannotCast, NotReady, InvalidTarget, OutOfRange, Misconfigured, PathInvalid, RequirementsNotMet }  // + PathInvalid
 
 public class ActionRunner : MonoBehaviour
 {
@@ -29,7 +29,12 @@ public class ActionRunner : MonoBehaviour
     public event System.Action<ActionStatus, FailReason> Finished;    // was Action<ActionStatus>
     public FailReason LastFailReason { get; private set; }
     float idleUntil;
-
+    void Awake()
+    {
+        var obj = GameObject.Find("SystemsGO");
+        casting = obj.GetComponent<CastingSystem>();
+        movement = obj.GetComponent<MovementSystem>();
+    }
     public void Begin(ActionRequest r)
     {
         if (IsBusy) Interrupt();

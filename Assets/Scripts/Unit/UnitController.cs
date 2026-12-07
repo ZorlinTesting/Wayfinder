@@ -23,7 +23,7 @@ public enum CastMode { ShowIndicator, QuickCast }
 
 // Unit Action State
 // TODO: MoveToCast to index 2; Adjust AnimatorControllers accordingly.
-public enum UAState { Idle, Moving, PreCasting, CastingStart, CastingRecovery, Dead, Spawn, MoveToCast }
+public enum UAState { Idle, Moving, PreCasting, CastingStart, CastingRecovery, Dead, Spawn, MoveToCast, Stunned }
 
 public class UnitController : MonoBehaviour
 {
@@ -62,7 +62,7 @@ public class UnitController : MonoBehaviour
         CreateClickPool();
 
         unitCircle = Instantiate(unitCirclePrefab);
-        if (selectedUnit != null) UpdateSelection(selectedUnit);
+        if (selectedUnit != null) SetSelected(selectedUnit);
 
         //playerUnit = gameObject.GetComponent<Unit>();
         //playerUnit.def = unitDef;
@@ -119,6 +119,8 @@ public class UnitController : MonoBehaviour
         foreach (var (action, handler) in bindings)
             action.performed -= handler;
         bindings.Clear();
+
+        SetSelected(null);
     }
 
    
@@ -152,14 +154,28 @@ public class UnitController : MonoBehaviour
     }
     void Update()
     {
+        // Flush buffered move once the unit can move again
+        if (hasPendingMove)
+        {
+            if (selectedUnit == null)
+            {
+                hasPendingMove = false;
+            }
+            else if (selectedUnit.CanMove)
+            {
+                hasPendingMove = false;
+                movementSystem.MoveTowards(selectedUnit, pendingMovePoint);
+                selectedUnit.ActionState = UAState.Moving;
+            }
+        }
         if (!isTargeting) return;
         Ray ray = m_Camera.ScreenPointToRay(Pointer.current.position.ReadValue());
         //if (Physics.Raycast(ray, out var hit, 500f, groundMask))   // ground only
         if (Physics.Raycast(ray, out var hit))   // ground only
                 activeIndicator.Tick(hit.point);
     }
-    
 
+    private (Unit unit, Action<UAState> handler) binding;
     private void OnCommitCommand(InputAction.CallbackContext context)
     {
         Pointer pointer = Pointer.current;
@@ -175,10 +191,33 @@ public class UnitController : MonoBehaviour
         else
         {
             if (!canSelectUnit) return;
-            selectedUnit = SelectUnit();
-            if (selectedUnit != null) UpdateSelection(selectedUnit);
-            else unitCircle.SetActive(false);
+            SetSelected(SelectUnit());
         }
+    }
+    private void SetSelected(Unit unit)
+    {
+        // Unsubscribe from previous
+        if (binding.unit != null)
+            binding.unit.OnStateChanged -= binding.handler;
+        binding = default;
+
+        selectedUnit = unit;
+
+        if (unit == null)
+        {
+            unitCircle.SetActive(false);
+            return;
+        }
+
+        UpdateSelection(unit);
+
+        Action<UAState> handler = state =>
+        {
+            if (state != UAState.Dead) return;
+            SetSelected(null);          // also unsubscribes + hides circle
+        };
+        unit.OnStateChanged += handler;
+        binding = (unit, handler);
     }
     private Unit SelectUnit()
     {
@@ -200,6 +239,9 @@ public class UnitController : MonoBehaviour
         unitCircle.transform.localPosition = new Vector3(0f, groundOffset, 0f);
         unitCircle.transform.localRotation = Quaternion.identity;
     }
+    private bool hasPendingMove;
+    private Vector3 pendingMovePoint;
+
     private void OnMoveCommand(InputAction.CallbackContext context)
     {
         isTargeting = false;
@@ -215,10 +257,20 @@ public class UnitController : MonoBehaviour
             GameObject marker = moveClickPool.Get();
             StartCoroutine(ShowMarker(marker, hit));
 
-            if (selectedUnit.ActionState == UAState.PreCasting || selectedUnit.ActionState == UAState.MoveToCast)
+            // changed: Move cannot interrupt cast, only Stop
+            if (selectedUnit.ActionState == UAState.MoveToCast)
             {
                 castingSystem.CancelCast();
             }
+            if (!selectedUnit.CanMove)
+            {
+                // Buffer the order; Update applies it when movement is allowed again
+                pendingMovePoint = hit.point;
+                hasPendingMove = true;
+                return;
+            }
+
+            hasPendingMove = false;
             movementSystem.MoveTowards(selectedUnit, hit.point);
             selectedUnit.ActionState = UAState.Moving;
         }

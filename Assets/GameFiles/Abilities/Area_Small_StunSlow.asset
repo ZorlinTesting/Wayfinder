@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 255fd8a86efea514cb18aeae9dd48f76, type: 3}
+  m_Name: Area_Small_StunSlow
+  m_EditorClassIdentifier: Assembly-CSharp::AreaDefinition
+  targetUnit: 1
+  areaRadius: 1
+  areaDuration: 0.5
+  areaAngle: 360
+  distanceFromCaster: 6
+  areaMovementSpeed: 0
+  areaTick: 0.5
+  firstTickDelay: 0
+  overlapSensitivity: 0.75
+  followCaster: 0
+  areaPrefab: {fileID: 5504513909390259045, guid: 9c5f50dc8758d0e4ea7c9e2df66ce534, type: 3}
+  onTick:
+  - kind: 2
+    valuePerRank: []
+    durationPerRank:
+    - 2
+    - 2
+    - 2
+    damageType: 0
+    status: {fileID: 11400000, guid: a101574384975fe4badee4e1998a29e2, type: 2}
+  - kind: 2
+    valuePerRank:
+    - 0.4
+    - 0.4
+    - 0.4
+    durationPerRank:
+    - 4
+    - 4
+    - 4
+    damageType: 0
+    status: {fileID: 11400000, guid: 23c80c7f4ccd92548bc89694d7237432, type: 2}

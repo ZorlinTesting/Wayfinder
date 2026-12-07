@@ -9,7 +9,7 @@ public class UnitBrain : MonoBehaviour
     [SerializeField] UnitSensor sensor;
     [SerializeField] ActionRunner runner;
     [SerializeField] bool debugOverlay = true;
-
+    private bool alive = true;
     struct Choice
     {
         public UnitAction Action; public AbilityDefinition Ability; public Unit Target; public Vector3 Position;
@@ -45,12 +45,14 @@ public class UnitBrain : MonoBehaviour
     void Start()
     {
         profile = unit.def.brainProfile;
+        unit.Brain = this;
         if (profile == null) { enabled = false; return; }                         // player units have no brain
         nextDecisionAt = Time.time + Random.value * profile.decisionInterval;     // jitter so agents don't tick together
     }
 
     void Update()
     {
+        if (!alive) return;
         if (Time.time < nextDecisionAt) return;
         nextDecisionAt = Time.time + profile.decisionInterval;
         if (runner.IsBusy && !runner.Interruptible) return;                       // never cut off a cast
@@ -97,6 +99,10 @@ public class UnitBrain : MonoBehaviour
 
         current = choice; hasCurrent = true;
         runner.Begin(ToRequest(best));
+    }
+    public void Dies()
+    {
+        alive = !alive;
     }
 
     // ---- candidate generation ----

@@ -9,6 +9,7 @@ public enum InputKind
     DistanceFromAnchor,          // meters; 0 when no anchor
     // Ability candidates:
     CooldownReady,               // 0 or 1
+    AbilityPriority,             // 0..1
     TargetDistanceOverRange,     // target distance / ability range (1 = exactly at range)
     TargetHealth,                // 0..1
     // Position candidates:
@@ -38,10 +39,11 @@ public class Consideration
         switch (input)
         {
             case InputKind.Constant: return 1f;
-            case InputKind.SelfHealth: return ctx.Health01;
+            case InputKind.SelfHealth: return ctx.HealthPercent;
             case InputKind.NearestHostileDistance: return ctx.NearestHostileDistance;
             case InputKind.DistanceFromAnchor: return ctx.HasAnchor ? ctx.DistanceFromAnchor : 0f;
             case InputKind.CooldownReady: return c.Ability.Ready ? 1f : 0f;
+            case InputKind.AbilityPriority: return c.Ability.PickPriority;
             case InputKind.TargetHealth: return c.Target.Health01;
             case InputKind.TargetDistanceOverRange:
                 return c.Ability.Range > 0f ? c.Target.Distance / c.Ability.Range : float.PositiveInfinity;

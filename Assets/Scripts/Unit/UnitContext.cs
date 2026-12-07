@@ -20,6 +20,7 @@ public struct AbilityInfo
     public bool Ready;
     public float Remaining;
     public float Range;
+    public float PickPriority;
 }
 
 /// Reused snapshot (class, not struct) so snapshots don't allocate. Valid until the next Snapshot().
@@ -28,7 +29,7 @@ public class UnitContext
     // Self
     public Unit Self;
     public Vector3 Position;
-    public float Health01;
+    public float HealthPercent;
     public bool HasAnchor;               // filled in batch 2
     public Vector3 Anchor;
     public float DistanceFromAnchor;

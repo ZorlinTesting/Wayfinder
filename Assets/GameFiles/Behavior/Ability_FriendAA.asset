@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 45664b45fbb70fb43a8651454d53c0c8, type: 3}
-  m_Name: Ability_EnemyAA
+  m_Name: Ability_FriendAA
   m_EditorClassIdentifier: Assembly-CSharp::AbilityDefinition
   abilityCode: 0
   abilityTargetType: 1
@@ -20,9 +20,9 @@ MonoBehaviour:
   castTime: 0.2
   recoveryTime: 0.2
   cooldownTime: 0.7
-  maxCastRange: 2
+  maxCastRange: 6
+  pickPriority: 0.5
   associatedProjectile: {fileID: 11400000, guid: 33a6feb3f45ca9e449617a02f01eaf97, type: 2}
   associatedArea: {fileID: 0}
   associatedTargeted: {fileID: 0}
-  associatedStatus: {fileID: 0}
-  damageValue: 0
+  castRequirements: []

@@ -19,7 +19,7 @@ public class UnitSensor : MonoBehaviour
         Vector3 pos = unit.transform.position;
         ctx.Self = unit;
         ctx.Position = pos;
-        ctx.Health01 = Health01(unit);
+        ctx.HealthPercent = GetHealthPercent(unit);
 
         ctx.HasAnchor = unit.HasAnchor;
         if (ctx.HasAnchor)
@@ -39,7 +39,8 @@ public class UnitSensor : MonoBehaviour
                 Ability = a,
                 Ready = loadout.IsReady(i),
                 Remaining = loadout.Remaining(i),
-                Range = a.maxCastRange
+                Range = a.maxCastRange,
+                PickPriority = a.pickPriority
             });
         }
 
@@ -51,7 +52,7 @@ public class UnitSensor : MonoBehaviour
 
             var rel = u.Team != unit.Team ? Relation.Hostile : Relation.Ally;
             float d = DistanceUtil.GroundDistance(pos, u.transform.position);
-            ctx.Others.Add(new UnitInfo { Unit = u, Relation = rel, Distance = d, Health01 = Health01(u), Threat = 0f });
+            ctx.Others.Add(new UnitInfo { Unit = u, Relation = rel, Distance = d, Health01 = GetHealthPercent(u), Threat = 0f });
 
             if (rel == Relation.Hostile && d < ctx.NearestHostileDistance)
             {
@@ -77,7 +78,7 @@ public class UnitSensor : MonoBehaviour
         }
     }
 
-    static float Health01(Unit u)
+    static float GetHealthPercent(Unit u)
     {
         var s = u.Status;
         return s.MaxHealth > 0f ? Mathf.Clamp01(s.Health / s.MaxHealth) : 0f;

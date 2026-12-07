@@ -10,19 +10,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 45664b45fbb70fb43a8651454d53c0c8, type: 3}
-  m_Name: Ability 1
+  m_Name: Ability_EnemyBig
   m_EditorClassIdentifier: Assembly-CSharp::AbilityDefinition
-  abilityCode: 1
-  abilityTargetType: 1
+  abilityCode: 0
+  abilityTargetType: 2
   abilityCastType: 0
   abilityRangeType: 0
-  windupTime: 0.3
-  castTime: 0.03
-  recoveryTime: 0.1
-  cooldownTime: 0.7
-  maxCastRange: 8
-  associatedProjectile: {fileID: 11400000, guid: f8bc3f515117e5e4189308e946fb9865, type: 2}
-  associatedArea: {fileID: 0}
+  windupTime: 0.15
+  castTime: 0.2
+  recoveryTime: 0.75
+  cooldownTime: 2.5
+  maxCastRange: 2.5
+  pickPriority: 1
+  associatedProjectile: {fileID: 0}
+  associatedArea: {fileID: 11400000, guid: 6dee13d5612b9d141bdb6f07646174d9, type: 2}
   associatedTargeted: {fileID: 0}
-  associatedStatus: {fileID: 11400000, guid: 23c80c7f4ccd92548bc89694d7237432, type: 2}
-  damageValue: 0
+  castRequirements: []

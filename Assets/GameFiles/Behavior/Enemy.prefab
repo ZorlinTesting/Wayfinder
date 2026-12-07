@@ -15,6 +15,8 @@ GameObject:
   - component: {fileID: 3110109114519317820}
   - component: {fileID: 8622641970020156690}
   - component: {fileID: -190209215881040524}
+  - component: {fileID: 5288280003784570900}
+  - component: {fileID: 8625125141733437171}
   m_Layer: 10
   m_Name: Enemy
   m_TagString: Untagged
@@ -31,7 +33,7 @@ Transform:
   m_GameObject: {fileID: 6878304295374012012}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2, y: 0, z: 0.08}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -78,6 +80,7 @@ MonoBehaviour:
   loadout:
     slots:
     - {fileID: 11400000, guid: 214e67db499540c48baf85a37c3367d9, type: 2}
+    - {fileID: 11400000, guid: 4aa0035de9232634494388d81d5c4d58, type: 2}
   _actionState: 0
   IsTargetable: 1
   spawnDuration: 3
@@ -145,6 +148,9 @@ MonoBehaviour:
   - input: {fileID: -667199045537674887, guid: 052faaac586de48259a63d0c4782560b, type: 3}
     ability: {fileID: 11400000, guid: 214e67db499540c48baf85a37c3367d9, type: 2}
     defaultCastMode: 1
+  - input: {fileID: -7907133056719533444, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    ability: {fileID: 11400000, guid: 4aa0035de9232634494388d81d5c4d58, type: 2}
+    defaultCastMode: 1
 --- !u!114 &-190209215881040524
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -157,6 +163,39 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b52d74313b252584db08023130933321, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  unit: {fileID: 8957778421030679778}
+  sensor: {fileID: 5288280003784570900}
+  runner: {fileID: 8625125141733437171}
+  debugOverlay: 1
+--- !u!114 &5288280003784570900
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6878304295374012012}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d716fdde5eb00eb4ea5faab79d705e31, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UnitSensor
+  unit: {fileID: 8957778421030679778}
+  drawGizmos: 1
+--- !u!114 &8625125141733437171
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6878304295374012012}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 402551affae18cb499345bc695a23677, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ActionRunner
+  unit: {fileID: 8957778421030679778}
+  casting: {fileID: 0}
+  movement: {fileID: 0}
 --- !u!1 &8766708631614760988
 GameObject:
   m_ObjectHideFlags: 0
@@ -168,7 +207,6 @@ GameObject:
   - component: {fileID: 648659290378349175}
   - component: {fileID: 2451834383748307317}
   - component: {fileID: 4495733896078662145}
-  - component: {fileID: 3400634211783245294}
   - component: {fileID: 3150539273399835935}
   m_Layer: 10
   m_Name: Enemybody
@@ -249,27 +287,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &3400634211783245294
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8766708631614760988}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 0
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!136 &3150539273399835935
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -292,7 +309,7 @@ CapsuleCollider:
   m_Radius: 0.5
   m_Height: 2
   m_Direction: 1
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Center: {x: 0, y: 1, z: 0}
 --- !u!1001 &4821715850122560714
 PrefabInstance:
   m_ObjectHideFlags: 0

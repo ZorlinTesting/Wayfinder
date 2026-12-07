@@ -40,11 +40,19 @@ public class AbilityDefinition : ScriptableObject
     public AbilityTargetType abilityTargetType = AbilityTargetType.Linear;
     public AbilityCastType abilityCastType = AbilityCastType.Tap;
     public AbilityRangeType abilityRangeType = AbilityRangeType.MoveThenCast;
-    public float windupTime, castTime, recoveryTime, cooldownTime, maxCastRange;
+    public float windupTime, castTime, recoveryTime, cooldownTime, maxCastRange, pickPriority;
     public ProjectileDefinition associatedProjectile;
     public AreaDefinition associatedArea;
     public TargetedDefinition associatedTargeted;
-    public StatusDefinition associatedStatus;
-    public float damageValue;
+    //public StatusDefinition associatedStatus;
+    public CastRequirements[] castRequirements;
 }
 
+[Serializable]
+public struct CastRequirements
+{
+    public RequirementType reqType;
+    public float health, mana;
+    public EffectFlag status;
+}
+public enum RequirementType { healthCost, manaCost, casterBelowHealthThreshold, casterAboveHealthThreshold, targetHealthThreshold, casterStatus, targetStatus}

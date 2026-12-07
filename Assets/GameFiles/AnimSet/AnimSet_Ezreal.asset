@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: AnimSet_Ezreal
   m_EditorClassIdentifier: Assembly-CSharp::UnitAnimationSet
   entries:
-  - ability: {fileID: 11400000, guid: 1d90b57c1b25fea4489cb062e2a98f71, type: 2}
+  - ability: {fileID: 11400000, guid: c734993259d062e43a7083b896a1aa60, type: 2}
     cast: {fileID: -7301291926317227475, guid: eaee76723c1b69c47882273c5b190bee, type: 3}
     recover: {fileID: 8418777733944634890, guid: eaee76723c1b69c47882273c5b190bee, type: 3}
   - ability: {fileID: 11400000, guid: b1a6d16b351cb654bb01577c435d5c8b, type: 2}
