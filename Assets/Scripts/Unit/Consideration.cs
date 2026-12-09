@@ -14,6 +14,12 @@ public enum InputKind
     TargetHealth,                // 0..1
     // Position candidates:
     PositionHostileClearance,    // meters from the proposed point to the nearest hostile
+
+    // Order candidates:
+    OrderDistance,     // meters from this unit to the order's goal
+    OrderAge,          // seconds since the goal was set
+    OrderRemaining,    // seconds until the order expires
+
 }
 
 [Serializable]
@@ -53,11 +59,14 @@ public class Consideration
                     for (int i = 0; i < ctx.Others.Count; i++)
                     {
                         if (ctx.Others[i].Relation != Relation.Hostile) continue;
-                        float d = DistanceUtil.GroundDistance(c.Position, ctx.Others[i].Unit.transform.position);
+                        float d = SpatialUtil.GroundDistance(c.Position, ctx.Others[i].Unit.transform.position);
                         if (d < best) best = d;
                     }
                     return best;
                 }
+            case InputKind.OrderDistance: return c.Order.Valid ? c.Order.Distance : 0f;
+            case InputKind.OrderAge: return c.Order.Valid ? c.Order.Age : 0f;
+            case InputKind.OrderRemaining: return c.Order.Valid ? c.Order.Remaining : 0f;
             default: return 0f;
         }
     }

@@ -131,6 +131,8 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
+  stunDuration: 2
+  stunAnimLength: 1.042
 --- !u!114 &8622641970020156690
 MonoBehaviour:
   m_ObjectHideFlags: 0

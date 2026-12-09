@@ -9,6 +9,7 @@ public struct PayloadEntry
     public float[] durationPerRank;   // Status only. Empty = use StatusDefinition.baseDuration
     public DamageType damageType;     // Damage only
     public StatusDefinition status;   // Status only
+    public OrderMode orderMode;       // Order only
 
     public readonly float Value(int rank) => Pick(valuePerRank, rank);
     public readonly float Duration(int rank) => Pick(durationPerRank, rank);
@@ -16,7 +17,7 @@ public struct PayloadEntry
     static float Pick(float[] a, int rank)
         => (a == null || a.Length == 0) ? 0f : a[Mathf.Clamp(rank, 0, a.Length - 1)];
 }
-public enum PayloadKind { Damage, Heal, Status }
+public enum PayloadKind { Damage, Heal, Status, Order }
 public enum DamageType { Physical, Magical, True, HpChange }
 public struct HitInfo
 {
@@ -32,6 +33,7 @@ public struct EffectContext
     public Vector3 origin, direction;
     public Unit targetUnit;
     public Vector3? hitPoint;
+    public Vector3 castPoint;           // where the ability was aimed (area center / projectile impact)
     public int chainDepth;
     public int abilityRank;
 }
@@ -65,6 +67,16 @@ public static class EffectRunner
                         duration: e.Duration(ctx.abilityRank),
                         rank: ctx.abilityRank);
                     break;
+                case PayloadKind.Order:
+                    {
+                        var orders = ctx.targetUnit.Orders;
+                        if (orders == null || ctx.owner == null || ctx.targetUnit == ctx.owner) break;   // can't order self
+                        var t = e.orderMode == OrderMode.ComeHere
+                            ? new CastTarget { point = ctx.castPoint }
+                            : new CastTarget { unit = ctx.owner, point = ctx.owner.transform.position };
+                        orders.Issue(e.orderMode, ctx.owner, e.Duration(ctx.abilityRank), t);
+                        break;
+                    }
             }
 
         }

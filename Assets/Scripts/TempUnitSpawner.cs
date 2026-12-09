@@ -16,6 +16,8 @@ public class TempUnitSpawner : MonoBehaviour
     //[SerializeField] private GameObject unitPrefab;
     [SerializeField] private HealthBarSystem healthBarSystem;
     [SerializeField] private StatusSystem statusSystem;
+    [SerializeField] private LayerMask groundMask;
+
     private readonly List<(InputAction action, Action<InputAction.CallbackContext> handler)> bindings = new();
 
     //[SerializeField] private InputActionReference trigger;
@@ -35,7 +37,7 @@ public class TempUnitSpawner : MonoBehaviour
             {
                 Pointer pointer = Pointer.current;
                 Ray ray = m_Camera.ScreenPointToRay(pointer.position.ReadValue());
-                if (!Physics.Raycast(ray, out RaycastHit hit)) return;
+                if (!Physics.Raycast(ray, out RaycastHit hit, 1000f, groundMask)) return;
 
                 SpawnUnit(bindingArray[slot].unitPrefab, hit.point);
             };

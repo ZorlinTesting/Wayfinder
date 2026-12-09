@@ -22,10 +22,10 @@ MonoBehaviour:
   - ability: {fileID: 11400000, guid: 6cc44c1a85aa9c345827caa78dc11f55, type: 2}
     cast: {fileID: 1895161281235255609, guid: d2a14a9fd64802841b22db63c6058841, type: 3}
     recover: {fileID: -8434208845330560144, guid: d2a14a9fd64802841b22db63c6058841, type: 3}
-  - ability: {fileID: 11400000, guid: 59a617dd68699fc489b06813d4bb20de, type: 2}
+  - ability: {fileID: 11400000, guid: 204798965a0eac240acf919619625eea, type: 2}
     cast: {fileID: 2020964599050569691, guid: d2a14a9fd64802841b22db63c6058841, type: 3}
     recover: {fileID: 2020964599050569691, guid: d2a14a9fd64802841b22db63c6058841, type: 3}
   fallback:
     ability: {fileID: 0}
-    cast: {fileID: 0}
-    recover: {fileID: 0}
+    cast: {fileID: 4716827824019663973, guid: d2a14a9fd64802841b22db63c6058841, type: 3}
+    recover: {fileID: 5429285715926372670, guid: d2a14a9fd64802841b22db63c6058841, type: 3}

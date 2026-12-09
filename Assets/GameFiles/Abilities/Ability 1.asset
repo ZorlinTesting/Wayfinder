@@ -12,11 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 45664b45fbb70fb43a8651454d53c0c8, type: 3}
   m_Name: Ability 1
   m_EditorClassIdentifier: Assembly-CSharp::AbilityDefinition
-  abilityCode: 1
+  displayName: Lorem inpsum
+  description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. '
   abilityTargetType: 2
   abilityCastType: 0
   abilityRangeType: 1
-  windupTime: 1.5
+  windupTime: 0.75
   castTime: 0.03
   recoveryTime: 0.1
   cooldownTime: 1

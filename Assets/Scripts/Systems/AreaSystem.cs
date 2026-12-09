@@ -212,6 +212,7 @@ public class AreaSystem : MonoBehaviour
                     direction = a.dir,
                     hitPoint = u.transform.position,   // no raycast hit here, so use the target's position
                     chainDepth = 0,
+                    castPoint = a.center,
 
                     // TODO: update level → rank logic
                     abilityRank = a.owner.Status.Level

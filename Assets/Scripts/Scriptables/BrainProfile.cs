@@ -17,6 +17,9 @@ public class BrainProfile : ScriptableObject
     public float patrolRadius = 10f;
     public float leashRadius = 15f;
 
+    [Header("Orders")]
+    public float orderArrivalRadius = 1.5f;   // ComeHere resolves when the unit is this close to the point
+    
     [Header("Decision")]
     public float decisionInterval = 0.15f;
     [Tooltip("Current choice's score is multiplied by (1 + this) when compared.")]

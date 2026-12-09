@@ -13,6 +13,7 @@ using UnityEngine.UIElements;
 using UnityEngine.Windows;
 using static UnityEngine.GraphicsBuffer;
 
+[Serializable]
 public struct CastTarget
 {
     public Vector3 point;
@@ -115,16 +116,18 @@ public class CastingSystem : MonoBehaviour
     }
 
     // Player wrapper: same behavior as before.
-    public void TryCast(AbilityDefinition ability, Unit caster)
+    public FailReason TryCast(AbilityDefinition ability, Unit caster)
     {
         Pointer pointer = Pointer.current;
-        if (pointer == null) return;
+        if (pointer == null) return FailReason.Misconfigured;
         Ray ray = m_Camera.ScreenPointToRay(pointer.position.ReadValue());
-        if (!Physics.Raycast(ray, out RaycastHit hit)) return;
+        if (!Physics.Raycast(ray, out RaycastHit hit)) return FailReason.InvalidTarget;
 
         var op = TryCast(ability, caster, new CastTarget { point = hit.point, unit = hit.collider.GetComponentInParent<Unit>() });
         if (op.Routine != null) { castRoutine = op.Routine; castReference = (caster, op.Routine); }
         else Debug.Log($"Cast failed: {op.Reason}");
+
+        return op.Reason;
     }
 
     public void Cancel(CastOp op)
@@ -166,6 +169,9 @@ public class CastingSystem : MonoBehaviour
 
         caster.ActionState = UAState.PreCasting;
         caster.NavAgent.isStopped = true;
+
+        caster.NavAgent.updateRotation = false;   // we own rotation until ExitCast
+        yield return FaceTarget(caster, target, ability.windupTime);
 
         // Gameplay owns timing; animation is scaled to fit it.
         float totalDuration = ability.windupTime + ability.castTime; // adjust to your definition
@@ -212,6 +218,21 @@ public class CastingSystem : MonoBehaviour
         ExitCast(caster);
         op.End(ActionStatus.Success);
     }
+    IEnumerator FaceTarget(Unit caster, CastTarget target, float maxTime)
+    {
+        float turnTime = Mathf.Min(0.12f, maxTime);
+        Vector3 dir = SpatialUtil.AimDirection(caster.transform.position, target.point);
+        if (dir == Vector3.zero) yield break; if (dir.sqrMagnitude < 0.0001f) yield break;
+        var from = caster.transform.rotation;
+        var to = Quaternion.LookRotation(dir);
+        for (float t = 0f; t < turnTime; t += Time.deltaTime)
+        {
+            caster.transform.rotation = Quaternion.Slerp(from, to, t / turnTime);
+            yield return null;
+        }
+        caster.transform.rotation = to;
+    }
+
     private bool CheckRequirements(AbilityDefinition ability, Unit caster, Unit target)
         => CastRules.AllMet(ability, caster, target);
 
@@ -232,6 +253,7 @@ public class CastingSystem : MonoBehaviour
     }
     public static void ExitCast(Unit caster)
     {
+        caster.NavAgent.updateRotation = true;
         caster.NavAgent.isStopped = false;
         caster.ActionState = caster.NavAgent.hasPath == true ? UAState.Moving : UAState.Idle;
     }
@@ -255,6 +277,7 @@ public class CastingSystem : MonoBehaviour
                 owner = caster,
                 targetUnit = target.unit,
                 chainDepth = 0,
+                castPoint = caster.transform.position,
 
                 // TODO: update level → rank logic
                 abilityRank = caster.Status.Level

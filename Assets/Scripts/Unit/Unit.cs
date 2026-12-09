@@ -18,6 +18,7 @@ public class Unit : MonoBehaviour
     [Tooltip("Runtime mirror of equipped abilities. Written only by Loadout.Set (bootstrapper at Start). " +
          "Inspector edits do NOT reach the animator.")]
     public UnitBrain Brain { get; set; }
+    public UnitOrders Orders { get; private set; }      // null for units that can't take orders
     [SerializeField] Loadout loadout = new();
     public Loadout Loadout => loadout;
     public float Radius => def.unitRadius;
@@ -51,6 +52,7 @@ public class Unit : MonoBehaviour
         NavAgent = GetComponent<NavMeshAgent>();
         Animation = GetComponent<UnitAnimationDriver>();
         Collider = GetComponentInChildren<CapsuleCollider>();
+        Orders = GetComponentInChildren<UnitOrders>();
         Loadout.Init();
     }
     void Update()
@@ -116,10 +118,12 @@ public class Unit : MonoBehaviour
         NavAgent.velocity = Vector3.zero;
         NavAgent.isStopped = true;
         NavAgent.ResetPath();
+        OnUnitDies?.Invoke();
         ActionState = UAState.Dead;
         Collider.enabled = false;
         if (Brain != null) Brain.Dies();
     }
+    public Action OnUnitDies;
     [SerializeField] private float spawnDuration = 3.0f;
 
     public void UnitSpawn()
@@ -151,6 +155,11 @@ public class Unit : MonoBehaviour
         if (def.brainProfile != null && def.brainProfile.anchorMode == AnchorMode.SpawnPosition)
             SetAnchor(transform.position);
     }
+
+    void Start()
+    {
+        InitAnchor();
+    }
     #endregion
 }
 
@@ -177,7 +186,7 @@ public class UnitRegistry : IUnitQuery
         buffer.Clear();
         float r2 = radius * radius;
         for (int i = 0; i < units.Count; i++)
-            if (DistanceUtil.GroundSqrDistance(center, units[i].transform.position) <= r2)
+            if (SpatialUtil.GroundSqrDistance(center, units[i].transform.position) <= r2)
                 buffer.Add(units[i]);
     }
 }

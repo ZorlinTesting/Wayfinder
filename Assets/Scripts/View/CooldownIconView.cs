@@ -1,4 +1,6 @@
+using System;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public class CooldownIconView : MonoBehaviour
@@ -8,6 +10,7 @@ public class CooldownIconView : MonoBehaviour
     // Both images should receive image icon from abilityDefinion/metadata (not yet implemented)
     [SerializeField] private Image foreground;
     [SerializeField] private Image background;
+    public AbilityDefinition Ability => loadout?.Get(slot);
     Loadout loadout; int slot;
     Unit owner; bool castable = true;
     private Color unavailableTint = new Color(0.4f, 0.4f, 0.4f, 1f);
@@ -31,6 +34,7 @@ public class CooldownIconView : MonoBehaviour
         loadout.OnSlotChanged -= OnSlotChanged;
         if (owner != null) owner.Status.OnCastStateDirty -= RefreshCastable;
         loadout = null;
+        enabled = false;
     }
     void OnStarted(int s, float readyAt, float dur) { if (s == slot) enabled = true; }
     void OnSlotChanged(int s, AbilityDefinition a)
@@ -53,5 +57,4 @@ public class CooldownIconView : MonoBehaviour
         foreground.fillAmount = dur > 0f ? rem / dur : 0f;
         if (rem <= 0f) enabled = false;
     }
-
 }

@@ -57,9 +57,11 @@
     <Compile Include="Assets\Scripts\View\HealthBarView.cs" />
     <Compile Include="Assets\Scripts\Systems\CastingSystem.cs" />
     <Compile Include="Assets\Scripts\Unit\LoadoutBootstrapper.cs" />
+    <Compile Include="Assets\Scripts\HealthPickup.cs" />
     <Compile Include="Assets\Scripts\Scriptables\AreaDefinition.cs" />
     <Compile Include="Assets\Scripts\NpcMover.cs" />
     <Compile Include="Assets\Scripts\View\CooldownBarView.cs" />
+    <Compile Include="Assets\Scripts\Unit\UnitOrders.cs" />
     <Compile Include="Assets\Scripts\Unit\ActionRunner.cs" />
     <Compile Include="Assets\Scripts\View\CooldownIconView.cs" />
     <Compile Include="Assets\TutorialInfo\Readme.cs" />
@@ -71,6 +73,7 @@
     <Compile Include="Assets\Scripts\Scriptables\UnitAction.cs" />
     <Compile Include="Assets\Scripts\TempUnitSpawner.cs" />
     <Compile Include="Assets\Scripts\Systems\EffectRunner.cs" />
+    <Compile Include="Assets\Scripts\View\AbilityTooltipView.cs" />
     <Compile Include="Assets\Scripts\Systems\HealthBarSystem.cs" />
     <Compile Include="Assets\Scripts\Unit\BrainTypes.cs" />
     <Compile Include="Assets\Scripts\Systems\AreaSystem.cs" />
@@ -84,7 +87,10 @@
     <Compile Include="Assets\Scripts\Scriptables\AbilityDefinition.cs" />
     <Compile Include="Assets\Scripts\Systems\CastRules.cs" />
     <Compile Include="Assets\Scripts\Unit\Unit.cs" />
+    <Compile Include="Assets\Scripts\View\ErrorReadoutView.cs" />
+    <Compile Include="Assets\Scripts\TempTakeDamage.cs" />
     <Compile Include="Assets\Scripts\Systems\StatusSystem.cs" />
+    <Compile Include="Assets\Scripts\View\CooldownIconHover.cs" />
     <Compile Include="Assets\Scripts\Unit\UnitBrain.cs" />
     <Compile Include="Assets\Scripts\View\LinearTargeting.cs" />
     <Compile Include="Assets\Scripts\Unit\UnitAnimationDriver.cs" />
@@ -97,7 +103,6 @@
     <Compile Include="Assets\Scripts\Unit\UnitController.cs" />
     <Compile Include="Assets\Matthew Guz\Select Character\Scripts\ActivateWithClick.cs" />
     <Compile Include="Assets\Scripts\Scriptables\UnitAnimationSet.cs" />
-    <Compile Include="Assets\Scripts\PickupRotate.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets\TextMesh Pro\Shaders\TMPro.cginc" />

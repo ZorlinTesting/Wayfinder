@@ -22,13 +22,6 @@ public class CooldownBarView : MonoBehaviour
             var parentRT = (RectTransform)transform;
             var rt = (RectTransform)icon.transform;
 
-            // 12/07: changed from centered to left-aligned
-            //float t = (i + 0.5f) / n;                       // center of cell i, in 0..1 across the bar
-            //rt.anchorMin = rt.anchorMax = new Vector2(t, 0.5f);
-            //rt.pivot = new Vector2(0.5f, 0.5f);
-            //rt.anchoredPosition = Vector2.zero;
-            //rt.sizeDelta = iconSize;                        // explicit, see note below
-
             rt.anchorMin = rt.anchorMax = new Vector2(0f, 0.5f);   // left edge, vertically centered
             rt.pivot = new Vector2(0f, 0.5f);                      // icon's left edge sits on the anchor
             rt.sizeDelta = iconSize;

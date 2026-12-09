@@ -8,6 +8,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.InputSystem;
 using UnityEngine.Pool;
+using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 using UnityEngine.Windows;
 using static UnityEngine.GraphicsBuffer;
@@ -27,8 +28,6 @@ public enum UAState { Idle, Moving, PreCasting, CastingStart, CastingRecovery, D
 
 public class UnitController : MonoBehaviour
 {
-    [SerializeField] private bool canSelectUnit = true;
-    [SerializeField] private Unit selectedUnit; // defaults to Player
     public Unit SelectedUnit => selectedUnit;
     private Camera m_Camera;
 
@@ -36,10 +35,15 @@ public class UnitController : MonoBehaviour
     [SerializeField] private ProjectileSystem projectileSystem;
     [SerializeField] private CastingSystem castingSystem;
     [SerializeField] private MovementSystem movementSystem;
+    [SerializeField] private bool canSelectUnit = true;
+    [SerializeField] private Unit selectedUnit; // defaults to Player
+
     private readonly List<(InputAction action, Action<InputAction.CallbackContext> handler)> bindings = new();
+
     private ObjectPool<GameObject> moveClickPool;
     private ObjectPool<GameObject> linearTargetPool;
-
+    [SerializeField] LayerMask groundMask;     // tick only Ground in the Inspector
+    [SerializeField] LayerMask selectableMask; // tick only Units/Player
 
     [SerializeField] private GameObject moveClickPrefab;
     [SerializeField] private GameObject linearTargetPrefab;
@@ -51,6 +55,7 @@ public class UnitController : MonoBehaviour
     private InputAction moveAction;
     private InputAction stopAction;
     private InputAction commitAction;
+    private InputAction restartAction;
 
 
     void Awake()
@@ -59,6 +64,8 @@ public class UnitController : MonoBehaviour
         moveAction = InputSystem.actions.FindAction("MoveCommand");
         stopAction = InputSystem.actions.FindAction("StopCommand");
         commitAction = InputSystem.actions.FindAction("CommitCommand");
+        restartAction = InputSystem.actions.FindAction("RestartCommand");
+
         CreateClickPool();
 
         unitCircle = Instantiate(unitCirclePrefab);
@@ -76,22 +83,10 @@ public class UnitController : MonoBehaviour
         moveAction.performed += OnMoveCommand;
         stopAction.performed += OnStopCommand;
         commitAction.performed += OnCommitCommand;
-
-        //var bootstrapper = GetComponent<LoadoutBootstrapper>();
-        //var slotBindings = bootstrapper.entries;
-
-        //if (slotModes == null || slotModes.Length != slotBindings.Length)
-        //{
-        //    slotModes = new CastMode[slotBindings.Length];
-        //    for (int i = 0; i < slotModes.Length; i++)
-        //        slotModes[i] = slotBindings[i].defaultCastMode;
-        //}
-        //for (int i = 0; i < slotBindings.Length; i++)
+        restartAction.performed += OnResetCommand;
         for (int i = 0; i < inputActionSlots.Length; i++)
         {
             int slot = i;                                   // capture the index, not the ability
-            //CastMode mode = slotBindings[i].defaultCastMode;
-            //InputAction action = slotBindings[i].input.action;
             InputAction action = inputActionSlots[i].action;
 
             Action<InputAction.CallbackContext> handler = _ =>
@@ -102,7 +97,11 @@ public class UnitController : MonoBehaviour
                 if (ability == null) return;
 
                 if (slotModes[slot] == CastMode.ShowIndicator) ShowIndicator(ability);
-                else castingSystem.TryCast(ability, selectedUnit);
+                else
+                {
+                    var reason = castingSystem.TryCast(ability, selectedUnit);
+                    if (reason != FailReason.None || reason != FailReason.Misconfigured) OnCastRejected?.Invoke(reason);
+                }
             };
 
             action.performed += handler;
@@ -115,6 +114,7 @@ public class UnitController : MonoBehaviour
         moveAction.performed -= OnMoveCommand;
         stopAction.performed -= OnStopCommand;
         commitAction.performed -= OnCommitCommand;
+        restartAction.performed -= OnResetCommand;
 
         foreach (var (action, handler) in bindings)
             action.performed -= handler;
@@ -205,6 +205,7 @@ public class UnitController : MonoBehaviour
 
         if (unit == null)
         {
+            if (unitCircle != null)
             unitCircle.SetActive(false);
             return;
         }
@@ -215,6 +216,10 @@ public class UnitController : MonoBehaviour
         {
             if (state != UAState.Dead) return;
             SetSelected(null);          // also unsubscribes + hides circle
+
+            // 09/12: added for demo
+            restartable = true;
+            OnUnitDies?.Invoke();
         };
         unit.OnStateChanged += handler;
         binding = (unit, handler);
@@ -225,8 +230,7 @@ public class UnitController : MonoBehaviour
         if (pointer == null) return null;
 
         Ray ray = m_Camera.ScreenPointToRay(pointer.position.ReadValue());
-        //if (Physics.Raycast(ray, out RaycastHit hit, 200f, groundMask))
-        if (Physics.Raycast(ray, out RaycastHit hit))
+        if (Physics.Raycast(ray, out RaycastHit hit, 1000f, selectableMask))
         {
             return hit.collider.GetComponentInParent<Unit>();
         }
@@ -252,7 +256,7 @@ public class UnitController : MonoBehaviour
         if (selectedUnit == null) return;
 
         Ray ray = m_Camera.ScreenPointToRay(pointer.position.ReadValue());
-        if (Physics.Raycast(ray, out RaycastHit hit))
+        if (Physics.Raycast(ray, out RaycastHit hit, 1000f, groundMask))
         {
             GameObject marker = moveClickPool.Get();
             StartCoroutine(ShowMarker(marker, hit));
@@ -304,6 +308,14 @@ public class UnitController : MonoBehaviour
         }
     }
 
+    public event Action<FailReason> OnCastRejected;
+    public event Action OnUnitDies;
+
+    private bool restartable;
+    private void OnResetCommand(InputAction.CallbackContext context)
+    {
+        if (restartable) SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
     #endregion
 
     #region Helper methods

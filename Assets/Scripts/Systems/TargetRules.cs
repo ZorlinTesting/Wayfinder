@@ -62,11 +62,11 @@ public static class TargetRules
             case TargetNeed.Unit:
                 if (!IsValid(t.unit, caster.Team, UnitFilter(a))) return CastCheck.InvalidTarget;
                 // TODO: subtract radii for edge-to-edge
-                return DistanceUtil.GroundSqrDistance(origin, t.unit.transform.position) <= rangeSqr
+                return SpatialUtil.GroundSqrDistance(origin, t.unit.transform.position) <= rangeSqr
                     ? CastCheck.Ok : CastCheck.OutOfRange;
 
             case TargetNeed.Point:
-                return DistanceUtil.GroundSqrDistance(origin, t.point) <= rangeSqr
+                return SpatialUtil.GroundSqrDistance(origin, t.point) <= rangeSqr
                     ? CastCheck.Ok : CastCheck.OutOfRange;
 
             case TargetNeed.Direction:
@@ -77,7 +77,7 @@ public static class TargetRules
         }
     }
 }
-public static class DistanceUtil
+public static class SpatialUtil // formerly DistanceUtil
 {
     public static float GroundSqrDistance(Vector3 a, Vector3 b)
     {
@@ -88,4 +88,13 @@ public static class DistanceUtil
 
     public static float GroundDistance(Vector3 a, Vector3 b)
         => Mathf.Sqrt(GroundSqrDistance(a, b));
+
+    public static Vector3 AimDirection(Vector3 origin, Vector3 point)
+    {
+        Vector3 d = point - origin;
+        d.y = 0f;
+        float sqr = d.sqrMagnitude;
+        return sqr > 1e-6f ? d / Mathf.Sqrt(sqr) : Vector3.zero;
+    }
+
 }

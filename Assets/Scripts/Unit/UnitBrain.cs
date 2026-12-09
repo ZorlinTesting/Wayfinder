@@ -13,9 +13,19 @@ public class UnitBrain : MonoBehaviour
     struct Choice
     {
         public UnitAction Action; public AbilityDefinition Ability; public Unit Target; public Vector3 Position;
-        public bool Matches(in Choice o, float tol) =>
-            Action == o.Action && Ability == o.Ability && Target == o.Target
-            && DistanceUtil.GroundSqrDistance(Position, o.Position) <= tol * tol;
+        public int OrderVersion;     // 0 = not an order choice
+
+        public bool Matches(in Choice o, float tol)
+        {
+            if (Action != o.Action || Ability != o.Ability || Target != o.Target || OrderVersion != o.OrderVersion)
+                return false;
+            // order goals are identified by version, not position (Follow's position moves every frame)
+            return OrderVersion != 0 || SpatialUtil.GroundSqrDistance(Position, o.Position) <= tol * tol;
+        }
+
+        //public bool Matches(in Choice o, float tol) =>
+        //    Action == o.Action && Ability == o.Ability && Target == o.Target
+        //    && SpatialUtil.GroundSqrDistance(Position, o.Position) <= tol * tol;
     }
 
     BrainProfile profile;
@@ -62,6 +72,14 @@ public class UnitBrain : MonoBehaviour
     void OnActionFinished(ActionStatus status, FailReason reason)
     {
         if (status == ActionStatus.Interrupted) return;
+        if (status == ActionStatus.Success && hasCurrent && current.OrderVersion != 0
+            && current.Action.orderMode == OrderMode.ComeHere && unit.Orders != null)
+        {
+            var o = unit.Orders.Get(OrderMode.ComeHere);
+            if (o != null && o.Version == current.OrderVersion)    // not replaced while we were walking
+                unit.Orders.Resolve(OrderMode.ComeHere);
+        }
+
         if (status == ActionStatus.Failed && hasCurrent)
             blacklist.Add((current, Time.time + profile.failureBlacklistTime));
         hasCurrent = false;
@@ -124,18 +142,41 @@ public class UnitBrain : MonoBehaviour
             }
         }
     }
-
     void GenPositionCandidates(UnitAction a, UnitContext ctx)
     {
         posBuffer.Clear();
-        bool keepCurrent = hasCurrent && runner.IsBusy && current.Action == a;
-        if (keepCurrent) posBuffer.Add(current.Position);       // re-score the in-progress destination so commitment holds
-
-        if (a.positionKind == PositionKind.SafePoint) posBuffer.AddRange(ctx.SafePoints);
-        else if (!keepCurrent) GatherPatrolPoints(ctx);          // keep the current patrol point until reached
-
+        switch (a.positionKind)
+        {
+            case PositionKind.Order:
+                {
+                    var info = ctx.GetOrder(a.orderMode);
+                    if (info.Valid)
+                        Consider(new Candidate { Action = a, Position = info.Goal, Order = info }, ctx);
+                    return;
+                }
+            case PositionKind.SafePoint:
+            case PositionKind.PatrolPoint:
+                {
+                    bool keepCurrent = hasCurrent && runner.IsBusy && current.Action == a;
+                    if (keepCurrent) posBuffer.Add(current.Position);
+                    if (a.positionKind == PositionKind.SafePoint) posBuffer.AddRange(ctx.SafePoints);
+                    else if (!keepCurrent) GatherPatrolPoints(ctx);
+                    break;
+                }
+        }
         foreach (var p in posBuffer) Consider(new Candidate { Action = a, Position = p }, ctx);
     }
+    //void GenPositionCandidates(UnitAction a, UnitContext ctx)
+    //{
+    //    posBuffer.Clear();
+    //    bool keepCurrent = hasCurrent && runner.IsBusy && current.Action == a;
+    //    if (keepCurrent) posBuffer.Add(current.Position);       // re-score the in-progress destination so commitment holds
+
+    //    if (a.positionKind == PositionKind.SafePoint) posBuffer.AddRange(ctx.SafePoints);
+    //    else if (!keepCurrent) GatherPatrolPoints(ctx);          // keep the current patrol point until reached
+
+    //    foreach (var p in posBuffer) Consider(new Candidate { Action = a, Position = p }, ctx);
+    //}
 
     void GatherPatrolPoints(UnitContext ctx)
     {
@@ -145,7 +186,7 @@ public class UnitBrain : MonoBehaviour
             Vector2 r = Random.insideUnitCircle * profile.patrolRadius;
             Vector3 p = ctx.Anchor + new Vector3(r.x, 0f, r.y);
             if (NavMesh.SamplePosition(p, out var hit, 2f, NavMesh.AllAreas)
-                && DistanceUtil.GroundDistance(ctx.Position, hit.position) > 2f)
+                && SpatialUtil.GroundDistance(ctx.Position, hit.position) > 2f)
                 posBuffer.Add(hit.position);
         }
     }
@@ -165,8 +206,16 @@ public class UnitBrain : MonoBehaviour
         if (s > bestScore) { bestScore = s; best = c; }
     }
 
+    //static Choice ToChoice(in Candidate c) => new Choice
+    //{ Action = c.Action, Ability = c.Ability.Ability, Target = c.Target.Unit, Position = c.Position };
     static Choice ToChoice(in Candidate c) => new Choice
-    { Action = c.Action, Ability = c.Ability.Ability, Target = c.Target.Unit, Position = c.Position };
+    {
+        Action = c.Action,
+        Ability = c.Ability.Ability,
+        Target = c.Target.Unit,
+        Position = c.Position,
+        OrderVersion = c.Order.Valid ? c.Order.Version : 0
+    };
 
     ActionRequest ToRequest(in Candidate c)
     {
@@ -179,8 +228,17 @@ public class UnitBrain : MonoBehaviour
                     Ability = c.Ability.Ability,
                     Target = new CastTarget { unit = c.Target.Unit, point = c.Target.Unit.transform.position }
                 };
+            //case ExecutorKind.Move:
+            //    return new ActionRequest { Kind = ExecutorKind.Move, Position = c.Position, StopDistance = c.Action.moveStopDistance };
             case ExecutorKind.Move:
-                return new ActionRequest { Kind = ExecutorKind.Move, Position = c.Position, StopDistance = c.Action.moveStopDistance };
+                {
+                    float stop = c.Action.moveStopDistance;
+                    var goal = !c.Order.Valid ? MoveGoal.ToPoint(c.Position, stop)
+                             : c.Order.Mode == OrderMode.Follow ? MoveGoal.Following(c.Order.FollowUnit, stop)
+                             : MoveGoal.ToPoint(c.Order.Goal, stop);
+                    return new ActionRequest { Kind = ExecutorKind.Move, Goal = goal };
+                }
+
             default:
                 return new ActionRequest { Kind = ExecutorKind.Idle, Duration = profile.decisionInterval };
         }
@@ -190,6 +248,7 @@ public class UnitBrain : MonoBehaviour
 
     static string Label(in Candidate c) =>
         c.Ability.Ability != null ? $"{c.Action.name}: {c.Ability.Ability.name} -> {c.Target.Unit.name}"
+        : c.Order.Valid ? $"{c.Action.name}: {c.Order.Mode} v{c.Order.Version}"
         : c.Action.candidateSource == CandidateSource.PerPosition ? $"{c.Action.name}: ({c.Position.x:0},{c.Position.z:0})"
         : c.Action.name;
 

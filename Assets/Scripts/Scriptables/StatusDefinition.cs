@@ -12,6 +12,7 @@ public enum EffectFlag
     Disarmed = 1 << 4,
     Untargetable = 1 << 5,
     Invulnerable = 1 << 6,
+    Invited = 1 << 7,
 }
 public enum StackPolicy { Independent, Refresh }
 public enum MagnitudeMode { Max, Sum, Replace }

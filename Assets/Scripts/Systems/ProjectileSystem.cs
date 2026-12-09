@@ -117,6 +117,9 @@ public class ProjectileSystem : MonoBehaviour
                         hitPoint = hitUnit.transform.position,   // no raycast hit here, so use the target's position
                         chainDepth = 0,
 
+                        // may need to adjust this for orders sent through projectile → capture caster position on cast
+                        castPoint = p.owner != null ? p.owner.transform.position : p.pos,  // recall caster's position on projectile hit
+
                         // TODO: update level → rank logic
                         abilityRank = p.owner.Status.Level
                     };
@@ -178,6 +181,9 @@ public class ProjectileSystem : MonoBehaviour
                     direction = p.dir,
                     hitPoint = p.target.transform.position,   // no raycast hit here, so use the target's position
                     chainDepth = 0,
+                    
+                    // may need to adjust this for orders sent through projectile → capture caster position on cast
+                    castPoint = p.owner != null ? p.owner.transform.position : p.pos,  // recall caster's position on projectile hit
 
                     // TODO: update level → rank logic
                     abilityRank = p.owner.Status.Level

@@ -12,6 +12,10 @@ public class UnitAnimationDriver : MonoBehaviour
     static readonly int SpeedHash = Animator.StringToHash("Speed");
     static readonly int StateHash = Animator.StringToHash("State");
     static readonly int CastSpeedHash = Animator.StringToHash("CastSpeed");
+    static readonly int StunSpeedHash = Animator.StringToHash("StunSpeed");
+
+    [SerializeField] float stunDuration = 2.0f;
+    [SerializeField] float stunAnimLength = 2.0f;
 
     void Update()
     {
@@ -38,7 +42,8 @@ public class UnitAnimationDriver : MonoBehaviour
         }
         else if (state == UAState.Stunned)
         {
-            anim.CrossFadeInFixedTime("Stunned", 0.1f);
+            //anim.SetFloat(StunSpeedHash, stunAnimLength / stunDuration);
+            anim.CrossFadeInFixedTime("Stunned", 1.0f );
         }
         else
         {

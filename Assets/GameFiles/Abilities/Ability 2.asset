@@ -23,10 +23,12 @@ MonoBehaviour:
   maxCastRange: 1
   pickPriority: 0
   associatedProjectile: {fileID: 0}
-  associatedArea: {fileID: 11400000, guid: 8cc9bced2165d5b41bea28f0bccf4507, type: 2}
+  associatedArea: {fileID: 11400000, guid: 64ad0e82b22f6f340b8677ac8926eb71, type: 2}
   associatedTargeted: {fileID: 0}
   castRequirements:
   - reqType: 2
     health: 0.7
     mana: 0
     status: 0
+    timeCombat: 0
+    outOfCombat: 0

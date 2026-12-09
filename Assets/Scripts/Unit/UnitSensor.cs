@@ -25,7 +25,14 @@ public class UnitSensor : MonoBehaviour
         if (ctx.HasAnchor)
         {
             ctx.Anchor = unit.CurrentAnchor;
-            ctx.DistanceFromAnchor = DistanceUtil.GroundDistance(pos, ctx.Anchor);
+            ctx.DistanceFromAnchor = SpatialUtil.GroundDistance(pos, ctx.Anchor);
+        }
+        var orders = unit.Orders;
+        if (orders != null)
+        {
+            orders.Prune(pos, P.orderArrivalRadius);     // expiry, dead issuer, ComeHere arrival
+            FillOrder(orders.Get(OrderMode.ComeHere), pos, ref ctx.ComeHere);
+            FillOrder(orders.Get(OrderMode.Follow), pos, ref ctx.Follow);
         }
 
         var loadout = unit.Loadout;
@@ -51,7 +58,7 @@ public class UnitSensor : MonoBehaviour
             if (u == unit || u.Status.IsDead) continue;
 
             var rel = u.Team != unit.Team ? Relation.Hostile : Relation.Ally;
-            float d = DistanceUtil.GroundDistance(pos, u.transform.position);
+            float d = SpatialUtil.GroundDistance(pos, u.transform.position);
             ctx.Others.Add(new UnitInfo { Unit = u, Relation = rel, Distance = d, Health01 = GetHealthPercent(u), Threat = 0f });
 
             if (rel == Relation.Hostile && d < ctx.NearestHostileDistance)
@@ -83,7 +90,32 @@ public class UnitSensor : MonoBehaviour
         var s = u.Status;
         return s.MaxHealth > 0f ? Mathf.Clamp01(s.Health / s.MaxHealth) : 0f;
     }
+    static void FillOrder(Order o, Vector3 pos, ref OrderInfo info)
+    {
+        info = default;
+        if (o == null) return;
 
+        Vector3 goal; Unit follow = null;
+        if (o.Mode == OrderMode.Follow)
+        {
+            follow = o.Target.unit;
+            if (follow == null || follow.Status.IsDead) return;     // Unity null check
+            goal = follow.transform.position;
+        }
+        else goal = o.Target.point;
+
+        info = new OrderInfo
+        {
+            Valid = true,
+            Mode = o.Mode,
+            Version = o.Version,
+            Goal = goal,
+            FollowUnit = follow,
+            Distance = SpatialUtil.GroundDistance(pos, goal),
+            Age = Time.time - o.IssuedAt,
+            Remaining = Mathf.Max(0f, o.ExpiresAt - Time.time)
+        };
+    }
     void OnDrawGizmosSelected()
     {
         if (!drawGizmos || unit == null || unit.def == null || P == null) return;

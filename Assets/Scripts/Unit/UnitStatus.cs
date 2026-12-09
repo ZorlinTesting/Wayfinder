@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using UnityEngine;
 public class UnitStatus : MonoBehaviour
 {
+    public const float DefaultCombatWindow = 5f;
     [SerializeField] private StatusSystem statusSystem;
     public Unit unit;
 
@@ -36,16 +37,22 @@ public class UnitStatus : MonoBehaviour
     public float MoveSpeedMultiplier { get; private set; } = 1f;
     public bool IsDead { get; private set; }
     public EffectFlag Flags { get; private set; }
+    public float TimeSinceCombat => Time.time - lastCombatTime;
+    float lastCombatTime = float.NegativeInfinity;           // starts out of combat
+    public bool InCombat(float window) => TimeSinceCombat < window;
 
     #endregion
 
+    #region Events
     public event Action<HitInfo, float> OnDamaged;   // (hit, final damage dealt)
     public event Action<Unit> OnDied;                // killer, nullable
     public event Action OnSpawn;
     public event Action<EffectFlag, EffectFlag> OnFlagsChanged;   // (added, removed)
-
     public event Action<float, float> OnHealthChanged;
+    public event Action<Unit, float> OnDealtDamage;          // (victim, final damage), raised on the attacker
     public event Action OnCastStateDirty;   // health / flags (later: mana, max values) changed
+    #endregion
+
 
     void Awake()
     {
@@ -82,17 +89,36 @@ public class UnitStatus : MonoBehaviour
         statusSystem = system;
         statusSystem.Register(this);
     }
+
+    public void MarkCombat() => lastCombatTime = Time.time;
+    public bool CombatMatches(float window, bool wantOutOfCombat)
+    {
+        if (window <= 0f) window = DefaultCombatWindow;     // unset in the Inspector, so use the default
+        bool inCombat = TimeSinceCombat < window;
+        return wantOutOfCombat ? !inCombat : inCombat;
+    }
     public void SpawnTrigger()
     {
         OnSpawn?.Invoke();
     }
     public float ApplyDamage(in HitInfo hit)
     {
-        if (IsDead || (Flags & EffectFlag.Invulnerable) != 0) return 0f;
+        if (IsDead) return 0f;
+
+        MarkCombat();                                         // the victim is in combat even if the hit is nullified
+        var src = hit.source;
+        bool hasSrc = src != null && src != unit;             // Unity null check, no ?., and ignore self-damage
+
+        if ((Flags & EffectFlag.Invulnerable) != 0)
+        {
+            if (hasSrc) src.Status.MarkCombat();              // attacking an invulnerable target still counts
+            return 0f;
+        }
 
         float final = hit.amount * Mitigation(hit.type);
         Health = Mathf.Clamp(Health - final, 0f, MaxHealth);
         OnDamaged?.Invoke(hit, final);  // 24/11: nothing is subscribed
+        if (hasSrc) src.Status.NotifyDealtDamage(unit, final);
 
         if (Health <= 0f)
         {
@@ -177,6 +203,11 @@ public class UnitStatus : MonoBehaviour
     #endregion
 
     #region helper methods
+    void NotifyDealtDamage(Unit victim, float final)
+    {
+        MarkCombat();
+        OnDealtDamage?.Invoke(victim, final);
+    }
     // temporary: agent-suggested, not yet inspected
     float Mitigation(DamageType t)
     {

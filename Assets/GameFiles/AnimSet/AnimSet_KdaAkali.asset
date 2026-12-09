@@ -16,7 +16,7 @@ MonoBehaviour:
   - ability: {fileID: 11400000, guid: 214e67db499540c48baf85a37c3367d9, type: 2}
     cast: {fileID: 4716827824019663973, guid: d2a14a9fd64802841b22db63c6058841, type: 3}
     recover: {fileID: 5429285715926372670, guid: d2a14a9fd64802841b22db63c6058841, type: 3}
-  - ability: {fileID: 11400000, guid: b1a6d16b351cb654bb01577c435d5c8b, type: 2}
+  - ability: {fileID: 11400000, guid: 4aa0035de9232634494388d81d5c4d58, type: 2}
     cast: {fileID: 1228559423511330663, guid: d2a14a9fd64802841b22db63c6058841, type: 3}
     recover: {fileID: 2020964599050569691, guid: d2a14a9fd64802841b22db63c6058841, type: 3}
   - ability: {fileID: 11400000, guid: 6cc44c1a85aa9c345827caa78dc11f55, type: 2}
@@ -26,6 +26,6 @@ MonoBehaviour:
     cast: {fileID: 2020964599050569691, guid: d2a14a9fd64802841b22db63c6058841, type: 3}
     recover: {fileID: 2020964599050569691, guid: d2a14a9fd64802841b22db63c6058841, type: 3}
   fallback:
-    ability: {fileID: 0}
-    cast: {fileID: 0}
-    recover: {fileID: 0}
+    ability: {fileID: 11400000, guid: 214e67db499540c48baf85a37c3367d9, type: 2}
+    cast: {fileID: 4716827824019663973, guid: 6fd1af38a1aad0045a0b3cfd3069b7c2, type: 3}
+    recover: {fileID: -6708573813084547404, guid: 6fd1af38a1aad0045a0b3cfd3069b7c2, type: 3}

@@ -51,4 +51,4 @@ MonoBehaviour:
   slotIconPrefab: {fileID: 4794846255193306875, guid: c692028592e19f84481f4f842e60dfc8, type: 3}
   iconSize: {x: 50, y: 50}
   spacing: 1
-  unavailableTint: {r: 0.4833108, g: 0.6546628, b: 0.7056604, a: 1}
+  unavailableTint: {r: 0.6716482, g: 0.67462194, b: 0.6754716, a: 1}

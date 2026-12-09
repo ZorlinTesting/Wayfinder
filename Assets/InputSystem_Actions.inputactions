@@ -135,6 +135,16 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "RestartCommand",
+                    "type": "Button",
+                    "id": "9f630be7-cc83-4fb0-bf32-656bddc81a0e",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -142,7 +152,7 @@
                     "name": "",
                     "id": "3f6a099b-a19d-4e80-82a9-67d2d8173d8c",
                     "path": "<Mouse>/rightButton",
-                    "interactions": "Tap",
+                    "interactions": "Tap,Hold",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "MoveCommand",
@@ -344,6 +354,17 @@
                     "processors": "",
                     "groups": "",
                     "action": "Spawn2",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "601ec227-7091-403e-82e7-ac1dbf9665f2",
+                    "path": "<Keyboard>/enter",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "RestartCommand",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

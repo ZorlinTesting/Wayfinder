@@ -20,7 +20,7 @@ MonoBehaviour:
   considerations:
   - input: 5
     min: 0
-    max: 2
+    max: 1
     curve:
       serializedVersion: 2
       m_Curve:

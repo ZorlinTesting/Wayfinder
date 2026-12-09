@@ -22,6 +22,18 @@ public struct AbilityInfo
     public float Range;
     public float PickPriority;
 }
+/// Snapshot of one active order, as the brain sees it. Valid = false means no active order in that slot.
+public struct OrderInfo
+{
+    public bool Valid;
+    public OrderMode Mode;
+    public int Version;
+    public Vector3 Goal;          // ComeHere: the point. Follow: the issuer's current position.
+    public Unit FollowUnit;       // Follow only
+    public float Distance;        // ground distance from this unit to the goal
+    public float Age;             // seconds since the goal was set
+    public float Remaining;       // seconds until expiry
+}
 
 /// Reused snapshot (class, not struct) so snapshots don't allocate. Valid until the next Snapshot().
 public class UnitContext
@@ -30,9 +42,13 @@ public class UnitContext
     public Unit Self;
     public Vector3 Position;
     public float HealthPercent;
-    public bool HasAnchor;               // filled in batch 2
+    public bool PlayerInvite;
+    public bool HasAnchor;
     public Vector3 Anchor;
     public float DistanceFromAnchor;
+    //public bool IsInvited;
+    //public Unit InviteSource;
+    //public float DistanceFromInviter;
 
     // NOTE: all current agent abilities are offensive. When non-offensive abilities
     // (heals, blinks) appear, tag them on AbilityDefinition and filter in candidate generation.
@@ -49,5 +65,15 @@ public class UnitContext
         Self = null; HasAnchor = false; DistanceFromAnchor = 0f;
         Abilities.Clear(); Others.Clear(); SafePoints.Clear();
         NearestHostileIndex = -1; NearestHostileDistance = float.PositiveInfinity;
+        //IsInvited = false;
+        //InviteSource = null;
+        //DistanceFromInviter = float.PositiveInfinity;
+
+        ComeHere = default; Follow = default;
     }
+
+    public OrderInfo ComeHere;
+    public OrderInfo Follow;
+    public OrderInfo GetOrder(OrderMode mode) => mode == OrderMode.ComeHere ? ComeHere : Follow;
+
 }

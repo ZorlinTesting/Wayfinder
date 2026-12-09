@@ -36,7 +36,7 @@ public enum ProjectileCollisionType
 [CreateAssetMenu(fileName ="AbilityDefinition", menuName = "Game/Ability/Ability", order =1)]
 public class AbilityDefinition : ScriptableObject
 {
-    public int abilityCode;
+    public string displayName, description;
     public AbilityTargetType abilityTargetType = AbilityTargetType.Linear;
     public AbilityCastType abilityCastType = AbilityCastType.Tap;
     public AbilityRangeType abilityRangeType = AbilityRangeType.MoveThenCast;
@@ -44,7 +44,6 @@ public class AbilityDefinition : ScriptableObject
     public ProjectileDefinition associatedProjectile;
     public AreaDefinition associatedArea;
     public TargetedDefinition associatedTargeted;
-    //public StatusDefinition associatedStatus;
     public CastRequirements[] castRequirements;
 }
 
@@ -54,5 +53,7 @@ public struct CastRequirements
     public RequirementType reqType;
     public float health, mana;
     public EffectFlag status;
+    public float timeCombat;
+    public bool outOfCombat;      // false: in combat within the last timeCombat seconds; true: out of combat for at least that long
 }
-public enum RequirementType { healthCost, manaCost, casterBelowHealthThreshold, casterAboveHealthThreshold, targetHealthThreshold, casterStatus, targetStatus}
+public enum RequirementType { healthCost, manaCost, casterBelowHealthThreshold, casterAboveHealthThreshold, targetHealthThreshold, casterFlags, targetFlags, casterCombatState, targetCombatState}

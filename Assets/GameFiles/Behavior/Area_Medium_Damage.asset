@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: Area_Medium_Damage
   m_EditorClassIdentifier: Assembly-CSharp::AreaDefinition
   targetUnit: 1
-  areaRadius: 4
-  areaDuration: 0.5
+  areaRadius: 7
+  areaDuration: 1
   areaAngle: 45
   distanceFromCaster: -1
   areaMovementSpeed: 0
-  areaTick: 0.5
-  firstTickDelay: 0
+  areaTick: 1
+  firstTickDelay: 0.5
   overlapSensitivity: 0.5
   followCaster: 0
   areaPrefab: {fileID: 5504513909390259045, guid: 9c5f50dc8758d0e4ea7c9e2df66ce534, type: 3}
@@ -32,3 +32,4 @@ MonoBehaviour:
     durationPerRank: []
     damageType: 0
     status: {fileID: 0}
+    orderMode: 0
