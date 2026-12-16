@@ -12,21 +12,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 45664b45fbb70fb43a8651454d53c0c8, type: 3}
   m_Name: Ability 3
   m_EditorClassIdentifier: Assembly-CSharp::AbilityDefinition
-  abilityCode: 3
+  displayName: Don't take damage
+  description: 'Protect a friendly unit from damage for a short duration. Costs health to cast.\n\nProtect Duration: 0.75 seconds\nCasting time: 0s\nCooldown: 1.5 seconds\n\n"Timing"'
   abilityTargetType: 0
   abilityCastType: 0
   abilityRangeType: 0
   windupTime: 0
-  castTime: 0.2
+  castTime: 0.1
   recoveryTime: 0.3
-  cooldownTime: 1
-  maxCastRange: 3
+  cooldownTime: 1.5
+  maxCastRange: 5
   pickPriority: 0
   associatedProjectile: {fileID: 0}
   associatedArea: {fileID: 0}
   associatedTargeted: {fileID: 11400000, guid: 36decd8d94c311448adc580d30002e2e, type: 2}
+  indicatorPrefab: {fileID: 0}
   castRequirements:
   - reqType: 0
     health: 1
     mana: 0
     status: 0
+    timeCombat: 0
+    outOfCombat: 0

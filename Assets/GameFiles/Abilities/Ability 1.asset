@@ -12,18 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 45664b45fbb70fb43a8651454d53c0c8, type: 3}
   m_Name: Ability 1
   m_EditorClassIdentifier: Assembly-CSharp::AbilityDefinition
-  displayName: Lorem inpsum
-  description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. '
+  displayName: Stop right there
+  description: 'After a brief delay, stun all enemy units in a distant target area.\n\n\nStun Duration: 2.5 seconds\nCasting time: 0.75s\nCooldown: 5 seconds\n\n"Precision" '
   abilityTargetType: 2
   abilityCastType: 0
-  abilityRangeType: 1
+  abilityRangeType: 0
   windupTime: 0.75
   castTime: 0.03
   recoveryTime: 0.1
-  cooldownTime: 1
-  maxCastRange: 8
+  cooldownTime: 4
+  maxCastRange: 6
   pickPriority: 1
   associatedProjectile: {fileID: 0}
   associatedArea: {fileID: 11400000, guid: 9d3d72937f747614aaff91a21f57ddb1, type: 2}
   associatedTargeted: {fileID: 0}
+  indicatorPrefab: {fileID: 3673244330603738298, guid: e6ebb3ef395a6f4449344cff5e661a5d, type: 3}
   castRequirements: []

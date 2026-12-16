@@ -3,13 +3,29 @@ using System.Security.Cryptography;
 using UnityEngine;
 
 
+public abstract class TargetingIndicator : MonoBehaviour
+{
+    protected Unit Caster { get; private set; }
+    protected LayerMask TargetMask { get; private set; }
+    public Vector3 Direction { get; protected set; }
+
+    public virtual void Initialize(Unit caster, AbilityDefinition ability, LayerMask targetMask)
+    {
+        Caster = caster;
+        TargetMask = targetMask;
+    }
+
+    public abstract void Tick(Vector3 cursorPoint);
+    public virtual float RingRadius(AbilityDefinition ability) => ability.maxCastRange;
+
+}
 // COMMENTS:
 // A single BoxCast returns only the first hit.
 // If a piercing ability needs every target, switch to BoxCastNonAlloc with a preallocated array.
 // BoxCast ignores colliders that already overlap the origin.
 // If that matters, add an OverlapBox check at the start.
 
-public class LinearTargeting : MonoBehaviour
+public class LinearTargeting : TargetingIndicator
 {
     [Header("Visual")]
     [SerializeField] private Transform quad;          // child quad, rotation X = 90
@@ -32,11 +48,48 @@ public class LinearTargeting : MonoBehaviour
     private bool stopAtFirstHit;
     private MaterialPropertyBlock block;
     //private static readonly int ColorId = Shader.PropertyToID("_Color");
-
+    public override float RingRadius(AbilityDefinition ability) => ability.associatedProjectile.projectileRange;
     public Collider CurrentTarget { get; private set; }
-    public Vector3 Direction { get; private set; }
+    //public Vector3 Direction { get; private set; }
     //public event Action<Collider, Collider> TargetChanged;   // (old, new)
 
+    public override void Initialize(Unit caster, AbilityDefinition ability, LayerMask targetMask)
+    {
+        base.Initialize(caster, ability, targetMask);
+
+        ProjectileDefinition p = ability.associatedProjectile;
+        range = p.projectileRange;
+        width = p.projectileWidth;
+        stopAtFirstHit = p.collisionType == ProjectileCollisionType.Collide;
+
+        Direction = caster.transform.forward;
+        Tick(caster.transform.position + Direction);
+    }
+
+    public override void Tick(Vector3 cursorPoint)
+    {
+        Vector3 position = Caster.transform.position;
+        Vector3 flat = cursorPoint - position;
+        flat.y = 0;
+        if (flat.sqrMagnitude < 0.0001f) return;
+
+        Direction = flat.normalized;
+        Quaternion rot = Quaternion.LookRotation(Direction);
+        Vector3 start = ProjectileSystem.GetStartPoint(position, Direction, Caster.Radius);
+        transform.SetPositionAndRotation(start, rot);
+
+        Vector3 origin = start + Vector3.up * castHeight;
+        Vector3 half = new(Caster.Radius, boxHalfHeight, 0.01f);
+        float length = range;
+
+        if (stopAtFirstHit && Physics.BoxCast(origin, half, Direction, out RaycastHit hit, rot,
+                                              range, TargetMask, QueryTriggerInteraction.Ignore))
+            length = hit.distance;
+
+        quad.localScale = new Vector3(width, indicatorThickness, length);
+        quad.localPosition = new Vector3(0f, 0f, length * 0.5f);
+    }
+#if changed_20261216
     public void Initialize(Transform caster, Unit playerUnit, float range, float width,
                            LayerMask targetMask, ProjectileCollisionType collisionType = ProjectileCollisionType.Collide)
     {
@@ -94,7 +147,7 @@ public class LinearTargeting : MonoBehaviour
         quad.localScale = new Vector3(width, indicatorThickness, length);
         quad.localPosition = new Vector3(0f, 0f, length * 0.5f);
     }
-
+#endif
     //private void SetTarget(Collider next)
     //{
     //    if (next == CurrentTarget) return;

@@ -44,7 +44,18 @@ public class AbilityDefinition : ScriptableObject
     public ProjectileDefinition associatedProjectile;
     public AreaDefinition associatedArea;
     public TargetedDefinition associatedTargeted;
+    public TargetingIndicator indicatorPrefab;
     public CastRequirements[] castRequirements;
+
+    public Vector3 ResolveCastPoint(Vector3 casterPosition, Vector3 point)
+    {
+        if (abilityRangeType != AbilityRangeType.CastToDirection) return point;
+
+        Vector3 flat = point - casterPosition;
+        flat.y = 0;
+        flat = Vector3.ClampMagnitude(flat, maxCastRange * 0.999f);   // avoids float edge failures
+        return new Vector3(casterPosition.x + flat.x, point.y, casterPosition.z + flat.z);
+    }
 }
 
 [Serializable]

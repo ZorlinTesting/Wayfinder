@@ -40,7 +40,7 @@ public static class CastRules
         var c = caster.Status;
         switch (req.reqType)
         {
-            case RequirementType.healthCost: return c.Health >= req.health;
+            case RequirementType.healthCost: return c.Health > req.health;
             case RequirementType.casterAboveHealthThreshold: return c.Health / c.MaxHealth > req.health;
             case RequirementType.casterBelowHealthThreshold: return c.Health / c.MaxHealth < req.health;
             case RequirementType.casterFlags: return c.Flags.HasFlag(req.status);

@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 880824584464020364}
   - component: {fileID: 8650193020143337232}
   m_Layer: 0
-  m_Name: LinearIndicator
+  m_Name: Indicator Line
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

@@ -30,10 +30,12 @@ MonoBehaviour:
     durationPerRank: []
     damageType: 3
     status: {fileID: 0}
+    orderMode: 0
   - kind: 2
     valuePerRank:
-    - 0.2
+    - 0.5
     durationPerRank:
     - 1
     damageType: 3
     status: {fileID: 11400000, guid: 23c80c7f4ccd92548bc89694d7237432, type: 2}
+    orderMode: 0

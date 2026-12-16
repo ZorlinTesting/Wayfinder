@@ -42,6 +42,8 @@ public class Loadout
     public void StartCooldown(AbilityDefinition ability)
     {
         int i = IndexOf(ability);
+        if (i < 0) return;   // not equipped
+
         float seconds = ability.cooldownTime;
 
         duration[i] = seconds;

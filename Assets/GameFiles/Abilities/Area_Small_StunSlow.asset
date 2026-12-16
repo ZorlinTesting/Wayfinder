@@ -16,7 +16,7 @@ MonoBehaviour:
   areaRadius: 1
   areaDuration: 0.5
   areaAngle: 360
-  distanceFromCaster: 6
+  distanceFromCaster: 10
   areaMovementSpeed: 0
   areaTick: 0.5
   firstTickDelay: 0
@@ -27,29 +27,15 @@ MonoBehaviour:
   - kind: 2
     valuePerRank: []
     durationPerRank:
-    - 2
-    - 2
-    - 2
+    - 2.5
     damageType: 0
     status: {fileID: 11400000, guid: a101574384975fe4badee4e1998a29e2, type: 2}
     orderMode: 0
   - kind: 2
     valuePerRank:
     - 0.4
-    - 0.4
-    - 0.4
     durationPerRank:
-    - 4
-    - 4
-    - 4
-    damageType: 0
-    status: {fileID: 11400000, guid: 23c80c7f4ccd92548bc89694d7237432, type: 2}
-    orderMode: 0
-  - kind: 0
-    valuePerRank:
-    - 10
-    durationPerRank:
-    - 4
+    - 5
     damageType: 0
     status: {fileID: 11400000, guid: 23c80c7f4ccd92548bc89694d7237432, type: 2}
     orderMode: 0

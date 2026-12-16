@@ -8,6 +8,8 @@ public class ErrorReadoutView : MonoBehaviour
     [SerializeField] CanvasGroup group;
     [SerializeField] CanvasGroup groupDeath;
     [SerializeField] CanvasGroup groupWin;
+    // 16/12: temp for demo
+
     [SerializeField] Unit bossUnit;
 
     [SerializeField] float duration = 1.5f, fade = 0.3f, waitDuration = 3.0f;
@@ -28,13 +30,13 @@ public class ErrorReadoutView : MonoBehaviour
     {
         controller.OnCastRejected += Show; group.alpha = 0f;
         controller.OnUnitDies += ShowDeathScreen;
-        bossUnit.OnUnitDies += ShowWinScreen;
+        if (bossUnit != null) bossUnit.OnUnitDies += ShowWinScreen;
     }
     void OnDisable()
     {
         controller.OnCastRejected -= Show;
         controller.OnUnitDies -= ShowDeathScreen;
-        bossUnit.OnUnitDies -= ShowWinScreen;
+        if (bossUnit != null) bossUnit.OnUnitDies -= ShowWinScreen;
     }
 
     void Show(FailReason r)

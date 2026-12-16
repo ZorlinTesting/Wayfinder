@@ -64,6 +64,7 @@
     <Compile Include="Assets\Scripts\Unit\UnitOrders.cs" />
     <Compile Include="Assets\Scripts\Unit\ActionRunner.cs" />
     <Compile Include="Assets\Scripts\View\CooldownIconView.cs" />
+    <Compile Include="Assets\Scripts\View\RangeIndicator.cs" />
     <Compile Include="Assets\TutorialInfo\Readme.cs" />
     <Compile Include="Assets\Scripts\Scriptables\PayloadDefinition.cs" />
     <Compile Include="Assets\Scripts\Systems\ProjectileSystem.cs" />
@@ -78,6 +79,7 @@
     <Compile Include="Assets\Scripts\Unit\BrainTypes.cs" />
     <Compile Include="Assets\Scripts\Systems\AreaSystem.cs" />
     <Compile Include="Assets\Scripts\Scriptables\TargetedDefinition.cs" />
+    <Compile Include="Assets\Scripts\View\CircularTargeting.cs" />
     <Compile Include="Assets\Scripts\Unit\UnitLoadout.cs" />
     <Compile Include="Assets\Matthew Guz\Select Character\Scene Demo\Script\CameraRotation.cs" />
     <Compile Include="Assets\Scripts\Systems\TargetRules.cs" />

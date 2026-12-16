@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45664b45fbb70fb43a8651454d53c0c8, type: 3}
+  m_Name: Ability 1 Projectile
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityDefinition
+  displayName: Stop right there
+  description: 'After a brief delay, stun all enemy units in a distant target area.\n\n\nStun Duration: 2.5 seconds\nCasting time: 0.75s\nCooldown: 5 seconds\n\n"Precision" '
+  abilityTargetType: 2
+  abilityCastType: 0
+  abilityRangeType: 1
+  windupTime: 0.75
+  castTime: 0.03
+  recoveryTime: 0.1
+  cooldownTime: 4
+  maxCastRange: 10
+  pickPriority: 1
+  associatedProjectile: {fileID: 0}
+  associatedArea: {fileID: 11400000, guid: 9d3d72937f747614aaff91a21f57ddb1, type: 2}
+  associatedTargeted: {fileID: 0}
+  indicatorPrefab: {fileID: 880824584464020364, guid: 264c95c62bb6c0d43b7bd267f589345a, type: 3}
+  castRequirements: []

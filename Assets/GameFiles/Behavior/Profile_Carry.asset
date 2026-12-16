@@ -17,8 +17,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 957561cc90ebfb8428baefdb5458b983, type: 2}
   - {fileID: 11400000, guid: 09345afe319b71b40b8b355e4046fafc, type: 2}
   - {fileID: 11400000, guid: b2845ea397f83f54cadfe21230ef5e80, type: 2}
-  senseRadius: 6
-  probeRadius: 3
+  senseRadius: 8
+  probeRadius: 4
   safePointRing: 6
   safePointCount: 8
   anchorMode: 0

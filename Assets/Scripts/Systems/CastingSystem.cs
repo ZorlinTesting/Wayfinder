@@ -93,10 +93,14 @@ public class CastingSystem : MonoBehaviour
     public CastOp TryCast(AbilityDefinition ability, Unit caster, CastTarget target)
     {
         var op = new CastOp { Caster = caster };
-        if (!caster.CanCast) { op.End(ActionStatus.Failed, FailReason.CannotCast); return op; }
 
-        int slot = caster.Loadout.IndexOf(ability);
-        if (slot < 0 || !caster.Loadout.IsReady(slot)) { op.End(ActionStatus.Failed, FailReason.NotReady); return op; }
+        FailReason reason = CheckReady(ability, caster);
+        if (reason != FailReason.None) { op.End(ActionStatus.Failed, reason); return op; }
+
+        //if (!caster.CanCast) { op.End(ActionStatus.Failed, FailReason.CannotCast); return op; }
+
+        //int slot = caster.Loadout.IndexOf(ability);
+        //if (slot < 0 || !caster.Loadout.IsReady(slot)) { op.End(ActionStatus.Failed, FailReason.NotReady); return op; }
 
         switch (TargetRules.Validate(ability, caster, target))
         {
@@ -129,7 +133,15 @@ public class CastingSystem : MonoBehaviour
 
         return op.Reason;
     }
+    public FailReason CheckReady(AbilityDefinition ability, Unit caster)
+    {
+        if (ability == null || caster == null) return FailReason.Misconfigured;
+        if (!caster.CanCast) return FailReason.CannotCast;
 
+        int slot = caster.Loadout.IndexOf(ability);
+        if (slot < 0) return FailReason.Misconfigured;   // was NotReady
+        return caster.Loadout.IsReady(slot) ? FailReason.None : FailReason.NotReady;
+    }
     public void Cancel(CastOp op)
     {
         if (op.Status != ActionStatus.Running) return;

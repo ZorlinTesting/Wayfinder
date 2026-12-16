@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Area_Large_Order
   m_EditorClassIdentifier: Assembly-CSharp::AreaDefinition
   targetUnit: 0
-  areaRadius: 12
+  areaRadius: 9
   areaDuration: 0.25
   areaAngle: 360
   distanceFromCaster: 5

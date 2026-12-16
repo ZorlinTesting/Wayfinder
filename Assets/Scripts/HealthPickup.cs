@@ -16,6 +16,7 @@ public class HealthPickup : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         Unit u = other.GetComponentInParent<Unit>();
+        if (u == null) return;
         HitInfo hit = new HitInfo { amount = healAmount, type = DamageType.HpChange };
         u.Status.ApplyHeal(hit);
         gameObject.SetActive(false);

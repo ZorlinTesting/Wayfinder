@@ -12,23 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 45664b45fbb70fb43a8651454d53c0c8, type: 3}
   m_Name: Ability 4_ComeHere
   m_EditorClassIdentifier: Assembly-CSharp::AbilityDefinition
-  abilityCode: 0
+  displayName: Go here
+  description: 'Call a friend to a target point.\n\n\n\n\nCooldown: 1 second\n\n"No better sacrifice than someone else."'
   abilityTargetType: 2
   abilityCastType: 0
   abilityRangeType: 1
   windupTime: 0.2
   castTime: 0.03
   recoveryTime: 0.1
-  cooldownTime: 1.5
-  maxCastRange: 10
+  cooldownTime: 1
+  maxCastRange: 7
   pickPriority: 0
   associatedProjectile: {fileID: 0}
   associatedArea: {fileID: 11400000, guid: 8cc9bced2165d5b41bea28f0bccf4507, type: 2}
   associatedTargeted: {fileID: 0}
-  castRequirements:
-  - reqType: 7
-    health: 0
-    mana: 0
-    status: 0
-    timeCombat: 5
-    outOfCombat: 1
+  indicatorPrefab: {fileID: 3673244330603738298, guid: e6ebb3ef395a6f4449344cff5e661a5d, type: 3}
+  castRequirements: []
