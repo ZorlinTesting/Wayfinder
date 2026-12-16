@@ -16,7 +16,7 @@ MonoBehaviour:
   areaRadius: 9
   areaDuration: 0.25
   areaAngle: 360
-  distanceFromCaster: 5
+  distanceFromCaster: 7
   areaMovementSpeed: 0
   areaTick: 0.25
   firstTickDelay: 0

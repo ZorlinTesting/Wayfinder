@@ -44,12 +44,26 @@ public class HealthBarSystem : MonoBehaviour
 
         pool = new ObjectPool<RectTransform>(
             createFunc: () => Instantiate(healthBarPrefab, canvasTransform, false),
-            actionOnGet: bar => bar.gameObject.SetActive(true),
-            actionOnRelease: bar => bar.gameObject.SetActive(false),
-            actionOnDestroy: bar => Destroy(bar.gameObject),
+            actionOnGet: bar => { if (bar != null) bar.gameObject.SetActive(true); },
+            actionOnRelease: bar => { if (bar != null) bar.gameObject.SetActive(false); },
+            actionOnDestroy: bar => { if (bar != null) Destroy(bar.gameObject); },
             collectionCheck: true, defaultCapacity: 16, maxSize: 256);
     }
 
+    RectTransform GetBar()
+    {
+        RectTransform bar;
+        do { bar = pool.Get(); }
+        while (bar == null);   // discard destroyed entries
+        return bar;
+    }
+
+    void ReleaseBar(RectTransform bar)
+    {
+        if (bar != null) pool.Release(bar);
+    }
+
+    void OnDestroy() => pool?.Clear();
     void Start()
     {
         foreach (var e in entries)
@@ -58,7 +72,7 @@ public class HealthBarSystem : MonoBehaviour
 
     private void AddEntryRuntime(Entry e)
     {
-        e.healthBar = pool.Get();
+        e.healthBar = GetBar();
         e.healthView = e.healthBar.GetComponent<HealthBarView>();
         e.healthView.Bind(e.target.Status);          // Bind refreshes immediately, so a reused bar never shows stale health
 
@@ -98,7 +112,7 @@ public class HealthBarSystem : MonoBehaviour
             e.target.Status.OnFlagsChanged -= e.onFlagsChanged;
         }
         e.healthView.Unbind();                       // drop the status subscription before pooling
-        pool.Release(e.healthBar);
+        ReleaseBar(e.healthBar);
 
         e.cooldownView.Clear();
         e.cooldownBar.gameObject.SetActive(false);

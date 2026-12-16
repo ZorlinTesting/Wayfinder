@@ -96,16 +96,19 @@ public class Unit : MonoBehaviour
     }
     public void RefreshMovement()
     {
+        if (NavAgent == null) return;
         NavAgent.isStopped = !CanMove;
         NavAgent.speed = def.baseMoveSpeed * Status.MoveSpeedMultiplier;
     }
     public void Interrupt()
     {
+        if (NavAgent == null) return;
         NavAgent.velocity = Vector3.zero;
         ActionState = NavAgent.hasPath == true ? UAState.Moving : UAState.Stunned;
     }
     public void Recover()
     {
+        if (NavAgent == null) return;
         ActionState = NavAgent.hasPath == true ? UAState.Moving : UAState.Idle;
     }
 
@@ -115,12 +118,15 @@ public class Unit : MonoBehaviour
     {
         //gameObject.SetActive(false);
         //IsAlive = false;
-        NavAgent.velocity = Vector3.zero;
-        NavAgent.isStopped = true;
-        NavAgent.ResetPath();
+        if (NavAgent != null)
+        {
+            NavAgent.velocity = Vector3.zero;
+            NavAgent.isStopped = true;
+            NavAgent.ResetPath();
+        }
         OnUnitDies?.Invoke();
         ActionState = UAState.Dead;
-        Collider.enabled = false;
+        if (Collider != null) Collider.enabled = false;
         if (Brain != null) Brain.Dies();
     }
     public Action OnUnitDies;

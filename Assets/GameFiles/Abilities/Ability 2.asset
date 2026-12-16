@@ -27,6 +27,7 @@ MonoBehaviour:
   associatedArea: {fileID: 11400000, guid: 64ad0e82b22f6f340b8677ac8926eb71, type: 2}
   associatedTargeted: {fileID: 0}
   indicatorPrefab: {fileID: 0}
+  abilityIcon: {fileID: 21300000, guid: 4aab678f8fb937945b6aa51565a1a39e, type: 3}
   castRequirements:
   - reqType: 2
     health: 0.51

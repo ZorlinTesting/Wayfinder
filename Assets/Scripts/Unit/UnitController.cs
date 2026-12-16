@@ -19,7 +19,7 @@ public class AbilityBinding
 {
     public InputActionReference input;
     public AbilityDefinition ability;
-    public CastMode defaultCastMode;
+    //public CastMode defaultCastMode;
 }
 public enum CastMode { ShowIndicator, QuickCast }
 

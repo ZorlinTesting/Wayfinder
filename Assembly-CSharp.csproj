@@ -91,6 +91,7 @@
     <Compile Include="Assets\Scripts\Unit\Unit.cs" />
     <Compile Include="Assets\Scripts\View\ErrorReadoutView.cs" />
     <Compile Include="Assets\Scripts\TempTakeDamage.cs" />
+    <Compile Include="Assets\Scripts\TempDestroyOnDeath.cs" />
     <Compile Include="Assets\Scripts\Systems\StatusSystem.cs" />
     <Compile Include="Assets\Scripts\View\CooldownIconHover.cs" />
     <Compile Include="Assets\Scripts\Unit\UnitBrain.cs" />

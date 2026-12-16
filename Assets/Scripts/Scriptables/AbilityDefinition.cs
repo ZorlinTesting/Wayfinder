@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.Pool;
 public enum AbilityTargetType
 {
@@ -45,6 +46,7 @@ public class AbilityDefinition : ScriptableObject
     public AreaDefinition associatedArea;
     public TargetedDefinition associatedTargeted;
     public TargetingIndicator indicatorPrefab;
+    public Sprite abilityIcon;
     public CastRequirements[] castRequirements;
 
     public Vector3 ResolveCastPoint(Vector3 casterPosition, Vector3 point)

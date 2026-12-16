@@ -24,6 +24,8 @@ public class CooldownIconView : MonoBehaviour
         loadout.OnSlotChanged += OnSlotChanged;
         owner.Status.OnCastStateDirty += RefreshCastable;
         enabled = loadout.Remaining(slot) > 0f;        // pick up the current state
+        var ability = loadout?.Get(slot);
+        if (ability != null && ability.abilityIcon != null) background.sprite = Ability.abilityIcon;
         foreground.fillAmount = 0f;
         RefreshCastable();
     }
