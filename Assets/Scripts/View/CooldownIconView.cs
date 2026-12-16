@@ -43,8 +43,17 @@ public class CooldownIconView : MonoBehaviour
     {
         if (s != slot) return;
         foreground.fillAmount = 0f; enabled = false;
+        RefreshIcon();
         RefreshCastable();
     }
+    void RefreshIcon()
+    {
+        var ability = Ability;
+        if (ability == null || ability.abilityIcon == null) return;
+        background.sprite = ability.abilityIcon;
+        foreground.sprite = ability.abilityIcon;
+    }
+
     void RefreshCastable()
     {
         var ability = loadout.Get(slot);

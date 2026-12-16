@@ -26,10 +26,9 @@ MonoBehaviour:
   onTick:
   - kind: 0
     valuePerRank:
-    - 0.1
-    - 0.1
-    - 0.1
-    durationPerRank: []
+    - 2
+    durationPerRank:
+    - 0.5
     damageType: 0
-    status: {fileID: 0}
+    status: {fileID: 11400000, guid: 23c80c7f4ccd92548bc89694d7237432, type: 2}
     orderMode: 0

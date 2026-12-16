@@ -18,7 +18,7 @@ GameObject:
   - component: {fileID: 5288280003784570900}
   - component: {fileID: 8625125141733437171}
   m_Layer: 10
-  m_Name: Enemy_Stationary
+  m_Name: Enemy_Guard
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34,7 +34,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.33333328, y: 0.33333334, z: 0.33333328}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4999158836356997921}
@@ -80,7 +80,6 @@ MonoBehaviour:
   loadout:
     slots:
     - {fileID: 11400000, guid: 214e67db499540c48baf85a37c3367d9, type: 2}
-    - {fileID: 11400000, guid: 4aa0035de9232634494388d81d5c4d58, type: 2}
   _actionState: 0
   IsTargetable: 1
   spawnDuration: 3
@@ -120,17 +119,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UnitAnimationDriver
   unit: {fileID: 8957778421030679778}
   anim: {fileID: 1405326137406372187}
-  animSet: {fileID: 11400000, guid: 066a9cab523d20444a47437c77a0511b, type: 2}
+  animSet: {fileID: 11400000, guid: fd78d891e3782ea46b49c5f597cd74c5, type: 2}
   placeholderCast:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 7400000, guid: 24e4566b014c86f4483efaf7490f3c60, type: 2}
+  - {fileID: 7400000, guid: 94e5f7cee37d3df4fa0d7a1d38b9ee05, type: 2}
+  - {fileID: 7400000, guid: f9562292ff8d19d46b5ee15a0664827e, type: 2}
+  - {fileID: 7400000, guid: 67de85df9ac136a4d966883b954e58bb, type: 2}
   placeholderRecover:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 7400000, guid: 872869a000d974a44be5a8bdff283427, type: 2}
+  - {fileID: 7400000, guid: 181766b28da88f4428750712324f3df6, type: 2}
+  - {fileID: 7400000, guid: aedd6021dd19dc0458e147e7899d74c0, type: 2}
+  - {fileID: 7400000, guid: 52d3767af91974642884fdc956207d45, type: 2}
   stunDuration: 2
   stunAnimLength: 1.042
 --- !u!114 &8622641970020156690
@@ -148,11 +147,7 @@ MonoBehaviour:
   unit: {fileID: 8957778421030679778}
   entries:
   - input: {fileID: -667199045537674887, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-    ability: {fileID: 11400000, guid: 214e67db499540c48baf85a37c3367d9, type: 2}
-    defaultCastMode: 1
-  - input: {fileID: -7907133056719533444, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-    ability: {fileID: 11400000, guid: 4aa0035de9232634494388d81d5c4d58, type: 2}
-    defaultCastMode: 1
+    ability: {fileID: 11400000, guid: 86ae2e214c8f67540b5bac9c1b64e2d1, type: 2}
 --- !u!114 &-190209215881040524
 MonoBehaviour:
   m_ObjectHideFlags: 0

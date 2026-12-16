@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 45664b45fbb70fb43a8651454d53c0c8, type: 3}
   m_Name: Ability 3
   m_EditorClassIdentifier: Assembly-CSharp::AbilityDefinition
-  displayName: Don't take damage
-  description: 'Protect a friendly unit from damage for a short duration. Costs health to cast.\n\nProtect Duration: 0.75 seconds\nCasting time: 0s\nCooldown: 1.5 seconds\n\n"Timing"'
+  displayName: Sacrificial Protection
+  description: 'Protect a friendly unit from damage for a short duration.\nCosts health to cast.\n\nProtect Duration: 0.75 seconds\nCasting time: 0s\nCooldown: 1.5 seconds\n\n"Timing"'
   abilityTargetType: 0
   abilityCastType: 0
   abilityRangeType: 0
