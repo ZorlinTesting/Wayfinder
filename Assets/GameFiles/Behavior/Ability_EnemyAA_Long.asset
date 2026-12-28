@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 45664b45fbb70fb43a8651454d53c0c8, type: 3}
   m_Name: Ability_EnemyAA_Long
   m_EditorClassIdentifier: Assembly-CSharp::AbilityDefinition
-  abilityCode: 0
+  displayName: Basic Attack
+  description: Fires a homing projectile to an enemy unit.\nDeals 1 damage.\n\n"Pretty basic."
   abilityTargetType: 1
   abilityCastType: 0
   abilityRangeType: 0
@@ -25,4 +26,6 @@ MonoBehaviour:
   associatedProjectile: {fileID: 11400000, guid: 33a6feb3f45ca9e449617a02f01eaf97, type: 2}
   associatedArea: {fileID: 0}
   associatedTargeted: {fileID: 0}
+  indicatorPrefab: {fileID: 0}
+  abilityIcon: {fileID: 0}
   castRequirements: []

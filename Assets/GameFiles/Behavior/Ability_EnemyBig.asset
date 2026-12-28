@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 45664b45fbb70fb43a8651454d53c0c8, type: 3}
   m_Name: Ability_EnemyBig
   m_EditorClassIdentifier: Assembly-CSharp::AbilityDefinition
-  abilityCode: 0
+  displayName: Chomp!
+  description: Takes a big bite in an cone, damaging all units caught in the area. \nDeals 2 damage.\n\n"My advice? Dodge."
   abilityTargetType: 2
   abilityCastType: 0
   abilityRangeType: 0
@@ -25,4 +26,6 @@ MonoBehaviour:
   associatedProjectile: {fileID: 0}
   associatedArea: {fileID: 11400000, guid: 6dee13d5612b9d141bdb6f07646174d9, type: 2}
   associatedTargeted: {fileID: 0}
+  indicatorPrefab: {fileID: 0}
+  abilityIcon: {fileID: 0}
   castRequirements: []
